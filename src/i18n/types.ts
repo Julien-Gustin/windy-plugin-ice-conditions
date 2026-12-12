@@ -121,6 +121,7 @@ export interface Dict {
         disclaimer: string;
         credit: string;
     };
+    mobile: { hint: string; ice: string; weather: string };
     search: { placeholder: string; gps: string; none: string; error: string; gpsError: string };
     site: {
         altitude: string;

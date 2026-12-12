@@ -1,0 +1,169 @@
+<!-- Phones: always-visible summary at the top of the bottom sheet (the map stays visible above it). -->
+<header class="head">
+    <div class="row">
+        <div class="place">
+            {#if loc}
+                <b>📍 {placeName ?? `${num(t, loc.lat, 3)}, ${num(t, loc.lon, 3)}`}</b>
+                {#if elevation !== null}<span class="muted"> · {Math.round(elevation)} m</span>{/if}
+            {:else}
+                <b>🧊 {t.app.title}</b>
+            {/if}
+        </div>
+        <div class="seg">
+            {#each t.app.days as label, i}<button class:active={day === i} on:click={() => dispatch('day', i ? 1 : 0)}
+                    >{label}</button
+                >{/each}
+        </div>
+    </div>
+
+    {#if !loc}
+        <p class="hint">{t.mobile.hint}</p>
+    {:else if loading && !result}
+        <p class="hint">{t.app.loading}</p>
+    {:else if result}
+        <button class="summary" class:stale={loading} on:click={() => dispatch('toggle')}>
+            <span class="chip" style:--c={scoreColor(result.overall)}>
+                <small>{t.mobile.ice}</small><b>{result.overall}</b>
+            </span>
+            {#if result.today.score !== null}
+                <span class="chip" style:--c={scoreColor(result.today.score)}>
+                    <small>{t.mobile.weather}</small><b>{result.today.score}</b>
+                </span>
+            {/if}
+            {#if best}
+                <span class="chip window {best.quality}">
+                    <small>🕘</small><b
+                        >{#if best.start !== null && best.end !== null}{best.start}–{best.end} h{:else}—{/if}</b
+                    >
+                </span>
+            {/if}
+            <span class="more">{expanded ? '⌄' : '⌃'}</span>
+        </button>
+        <div class="type">{t.iceType.types[result.pattern].icon} {t.iceType.types[result.pattern].name}</div>
+    {/if}
+</header>
+
+<script lang="ts">
+    import { createEventDispatcher } from 'svelte';
+    import type { LatLon } from '@windy/interfaces';
+    import { num, type Dict } from '../../i18n';
+    import { scoreColor } from '../../map/grid';
+    import type { BestWindow } from '../../scoring/best-window';
+    import type { ScoreResult } from '../../types/scoring';
+
+    export let t: Dict;
+    export let loc: LatLon | null;
+    export let placeName: string | null = null;
+    export let elevation: number | null = null;
+    export let result: ScoreResult | null;
+    export let best: BestWindow | null;
+    export let day: 0 | 1;
+    export let loading: boolean;
+    export let expanded: boolean;
+
+    const dispatch = createEventDispatcher<{ day: 0 | 1; toggle: void }>();
+</script>
+
+<style lang="less">
+    .head {
+        flex: none;
+        /* clear of Windy's close button in the top right corner */
+        padding: 8px 32px 6px 12px;
+        border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+    }
+    .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .place {
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 14px;
+    }
+    .muted {
+        opacity: 0.65;
+    }
+    .seg {
+        flex: none;
+        display: inline-flex;
+        background: rgba(128, 128, 128, 0.25);
+        border-radius: 999px;
+        padding: 2px;
+        button {
+            border: 0;
+            background: none;
+            color: inherit;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            opacity: 0.75;
+            &.active {
+                background: #29b6f6;
+                color: #fff;
+                opacity: 1;
+                font-weight: 700;
+            }
+        }
+    }
+    .hint {
+        margin: 8px 0 2px;
+        font-size: 13px;
+        opacity: 0.85;
+    }
+    .summary {
+        display: flex;
+        align-items: stretch;
+        gap: 6px;
+        width: 100%;
+        margin-top: 8px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+        &.stale {
+            opacity: 0.5;
+        }
+    }
+    .chip {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 4px 0;
+        border-radius: 10px;
+        background: rgba(128, 128, 128, 0.18);
+        border-bottom: 3px solid var(--c, #888);
+        small {
+            font-size: 10px;
+            opacity: 0.75;
+        }
+        b {
+            font-size: 18px;
+            line-height: 1.1;
+        }
+        &.window {
+            --c: #43a047;
+            &.fair {
+                --c: #fb8c00;
+            }
+            &.none {
+                --c: #e53935;
+            }
+        }
+    }
+    .more {
+        align-self: center;
+        font-size: 18px;
+        padding: 0 4px;
+    }
+    .type {
+        margin-top: 4px;
+        font-size: 12px;
+        opacity: 0.85;
+    }
+</style>

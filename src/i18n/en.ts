@@ -268,6 +268,11 @@ export const en: Dict = {
             'Purely meteorological (modelled) index: it does not measure ice thickness, cohesion or climbing safety, and replaces neither the avalanche bulletin nor your judgement on site.',
         credit: 'Inspired by the DeBruin flowchart and Lacrux’s advice (P. von Känel).',
     },
+    mobile: {
+        hint: 'Tap the map to pick an icefall, or search a place below.',
+        ice: 'Ice',
+        weather: 'Weather',
+    },
     search: {
         placeholder: 'Place or coordinates (45.98, 6.93)',
         gps: 'My position',

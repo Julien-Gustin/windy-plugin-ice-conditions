@@ -10,7 +10,8 @@ const config: ExternalPluginConfig = {
     author: 'Julien Gustin',
     repository: 'https://github.com/Julien-Gustin/windy-plugin-ice-conditions',
     desktopUI: 'rhpane',
-    mobileUI: 'fullscreen',
+    // Phones: a bottom sheet, so the map stays visible and can be tapped (see plugin.svelte)
+    mobileUI: 'small',
     routerPath: '/ice-conditions/:lat?/:lon?',
     addToContextmenu: true,
     listenToSingleclick: true,

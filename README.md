@@ -8,6 +8,7 @@ A [Windy](https://www.windy.com) plugin that estimates **meteorological ice-clim
 
 | Card | Content |
 |---|---|
+| Phone layout | Bottom sheet under the map (Windy `mobileUI: 'small'`): tap the map, the header shows the place, ice score, weather score, best window and ice type; tap it to enlarge the sheet |
 | Settings | Place search, coordinates or GPS (needed on phones, where the plugin covers the map), clicked location, icefall altitude and aspect, weather model (auto = finest model covering the spot), map layer toggle |
 | Favourite icefalls | Saved icefalls with their overall and today scores, synced with the Windy account |
 | Ice potential | Score 0–100 with formation, preservation and thaw-risk sub-scores. Each ⓘ shows the formula with the location's own numbers |

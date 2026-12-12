@@ -1,76 +1,96 @@
-<div class="plugin__mobile-header">{t.app.title}</div>
-<section class="plugin__content ice">
-    <div
-        class="plugin__title plugin__title--chevron-back"
-        role="button"
-        tabindex="0"
-        on:click={backToMenu}
-        on:keydown={e => e.key === 'Enter' && backToMenu()}
-    >
-        🧊 {t.app.title}
-    </div>
-
-    <div class="topbar">
-        <div class="seg day">
-            {#each t.app.days as label, i}<button class:active={day === i} on:click={() => (day = i ? 1 : 0)}
-                    >{label}</button
-                >{/each}
-        </div>
-        <div class="seg">
-            {#each LANGS as l}<button class:active={lang === l} on:click={() => setLang(l)}>{l.toUpperCase()}</button
-                >{/each}
-        </div>
-    </div>
-
-    <SettingsCard
-        {t}
-        {lang}
-        on:pick={e => goTo(e.detail)}
-        on:gps={useGps}
-        location={loc}
-        elevation={raw?.elevation ?? null}
-        {site}
-        applied={data?.site}
-        models={WEATHER_MODELS}
-        modelUsed={data?.model ?? ''}
-        {layerMessage}
-        bind:model
-        bind:layerOn
-        on:change={onSettingsChange}
-        on:refresh={() => load(true)}
-        on:layer={() => (layerOn ? layer.enable() : layer.disable())}
-        on:site={e => setSite(e.detail)}
-    />
-
-    <FavoritesCard
-        {t}
-        favorites={user.favorites}
-        scores={favScores}
-        activeId={activeFavId}
-        {day}
-        canAdd={!!loc && !activeFavId}
-        on:select={e => openFavorite(e.detail)}
-        on:add={e => addFavorite(e.detail)}
-        on:remove={e => removeFavorite(e.detail)}
-    />
-
-    {#if loading && !result}<div class="status">{t.app.loading}</div>{/if}
-    {#if error}<div class="status error">{error}</div>{/if}
-
-    <!-- Cards stay in place while reloading (dimmed), so the panel keeps its scroll position. -->
-    {#if result && baseResult && shown && dayShown}
-        <div class="results" class:stale={loading}>
-            <ScoreCard {t} {result} {day} />
-            <CompareCard {t} status={compareStatus} result={modelAgreement} />
-            <TodayCard {t} {result} {day} {best} />
-            <BulletinCard {t} bulletin={buildBulletin(dayShown)} report={buildReport(dayShown)} {day} />
-            <IceTypeCard {t} pattern={result.pattern} cooling={result.cooling} {day} />
-            <ChartCard {t} data={shown} result={baseResult} bind:pastDays bind:forecastDays on:range={clampRange} />
-            <AvalancheCard {t} avalanche={result.avalanche} />
-            <AdviceCard {t} {result} />
-            <ColorsCard {t} />
+<!-- Desktop / tablet: Windy's right pane. Phone: a bottom sheet ('small' layout) under the map, with a summary
+     header and the cards scrolling below; tapping the map updates it. -->
+<section class={isMobile ? 'sheet' : 'plugin__content'} class:ice={true} class:expanded={sheetOpen}>
+    {#if isMobile}
+        <MobileHeader
+            {t}
+            {loc}
+            {placeName}
+            elevation={raw?.elevation ?? null}
+            {result}
+            {best}
+            {day}
+            {loading}
+            expanded={sheetOpen}
+            on:day={e => (day = e.detail)}
+            on:toggle={() => (sheetOpen = !sheetOpen)}
+        />
+    {:else}
+        <div
+            class="plugin__title plugin__title--chevron-back"
+            role="button"
+            tabindex="0"
+            on:click={backToMenu}
+            on:keydown={e => e.key === 'Enter' && backToMenu()}
+        >
+            🧊 {t.app.title}
         </div>
     {/if}
+
+    <div class:sheet-body={isMobile} bind:this={body}>
+        <div class="topbar">
+            {#if !isMobile}<div class="seg day">
+                    {#each t.app.days as label, i}<button class:active={day === i} on:click={() => (day = i ? 1 : 0)}
+                            >{label}</button
+                        >{/each}
+                </div>{:else}<span />{/if}
+            <div class="seg">
+                {#each LANGS as l}<button class:active={lang === l} on:click={() => setLang(l)}
+                        >{l.toUpperCase()}</button
+                    >{/each}
+            </div>
+        </div>
+
+        <SettingsCard
+            {t}
+            {lang}
+            on:pick={e => goTo(e.detail)}
+            on:gps={useGps}
+            location={loc}
+            elevation={raw?.elevation ?? null}
+            {site}
+            applied={data?.site}
+            models={WEATHER_MODELS}
+            modelUsed={data?.model ?? ''}
+            {layerMessage}
+            bind:model
+            bind:layerOn
+            on:change={onSettingsChange}
+            on:refresh={() => load(true)}
+            on:layer={() => (layerOn ? layer.enable() : layer.disable())}
+            on:site={e => setSite(e.detail)}
+        />
+
+        <FavoritesCard
+            {t}
+            favorites={user.favorites}
+            scores={favScores}
+            activeId={activeFavId}
+            {day}
+            canAdd={!!loc && !activeFavId}
+            on:select={e => openFavorite(e.detail)}
+            on:add={e => addFavorite(e.detail)}
+            on:remove={e => removeFavorite(e.detail)}
+        />
+
+        {#if loading && !result}<div class="status">{t.app.loading}</div>{/if}
+        {#if error}<div class="status error">{error}</div>{/if}
+
+        <!-- Cards stay in place while reloading (dimmed), so the panel keeps its scroll position. -->
+        {#if result && baseResult && shown && dayShown}
+            <div class="results" class:stale={loading}>
+                <ScoreCard {t} {result} {day} />
+                <CompareCard {t} status={compareStatus} result={modelAgreement} />
+                <TodayCard {t} {result} {day} {best} />
+                <BulletinCard {t} bulletin={buildBulletin(dayShown)} report={buildReport(dayShown)} {day} />
+                <IceTypeCard {t} pattern={result.pattern} cooling={result.cooling} {day} />
+                <ChartCard {t} data={shown} result={baseResult} bind:pastDays bind:forecastDays on:range={clampRange} />
+                <AvalancheCard {t} avalanche={result.avalanche} />
+                <AdviceCard {t} {result} />
+                <ColorsCard {t} />
+            </div>
+        {/if}
+    </div>
 </section>
 
 <script lang="ts">
@@ -78,6 +98,7 @@
     import { centerMap, map, markers } from '@windy/map';
     import { singleclick } from '@windy/singleclick';
     import { getGPSlocation, getMyLatestPos } from '@windy/geolocation';
+    import { isMobile } from '@windy/rootScope';
     import { setUrl } from '@windy/location';
     import type { LatLon } from '@windy/interfaces';
     import { onDestroy, onMount } from 'svelte';
@@ -114,6 +135,7 @@
     import CompareCard from './ui/components/CompareCard.svelte';
     import FavoritesCard from './ui/components/FavoritesCard.svelte';
     import IceTypeCard from './ui/components/IceTypeCard.svelte';
+    import MobileHeader from './ui/components/MobileHeader.svelte';
     import ScoreCard from './ui/components/ScoreCard.svelte';
     import SettingsCard from './ui/components/SettingsCard.svelte';
     import TodayCard from './ui/components/TodayCard.svelte';
@@ -138,6 +160,11 @@
     /** Weather of the data point, before the correction to the icefall. */
     let raw: Forecast | null = null;
     let marker: L.Marker | null = null;
+    /** Name of the place when it comes from the search or a favourite (map taps only give coordinates). */
+    let placeName: string | null = null;
+    /** Phones: the bottom sheet is enlarged. */
+    let sheetOpen = false;
+    let body: HTMLElement | undefined;
 
     const cfg = scoringConfig;
     const store = new UserStore(localBackend(`${name}:data`), () => windyBackend(name));
@@ -313,8 +340,10 @@
     }
 
     // ── Windy integration ────────────────────────────────────────────────────
-    function setLocation(p: LatLon, fav: Favorite | null = null) {
+    function setLocation(p: LatLon, fav: Favorite | null = null, label: string | null = null) {
         loc = { lat: p.lat, lon: p.lon };
+        placeName = fav?.name ?? label;
+        body?.scrollTo({ top: 0 }); // phones: show the new summary, not the bottom of the previous one
         activeFavId = fav?.id ?? null;
         site = fav?.site ?? DEFAULT_SITE;
         marker?.remove();
@@ -326,14 +355,15 @@
     const onClick = (p: LatLon) => setLocation(p);
 
     /** From the place search (phones: the plugin covers the map). */
-    function goTo(p: LatLon) {
+    function goTo(p: LatLon & { name?: string }) {
         centerMap({ lat: p.lat, lon: p.lon, zoom: 11 });
-        setLocation(p);
+        setLocation(p, null, p.name ?? null);
     }
 
     async function useGps() {
         try {
-            goTo(await getGPSlocation());
+            const p = await getGPSlocation();
+            goTo({ lat: p.lat, lon: p.lon });
         } catch {
             error = t.search.gpsError;
         }
@@ -402,6 +432,27 @@
             padding: 6px 16px;
             font-size: 14px;
         }
+    }
+    /* Phone bottom sheet: fixed height (taller when expanded), the cards scroll inside. */
+    .sheet {
+        display: flex;
+        flex-direction: column;
+        height: 250px;
+        max-height: 80vh;
+        background: rgba(32, 34, 38, 0.97);
+        color: #fff;
+        font-size: 13px;
+        transition: height 0.2s;
+        &.expanded {
+            height: 72vh;
+        }
+    }
+    .sheet-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 10px 16px;
     }
     .results {
         transition: opacity 0.2s;

@@ -35,15 +35,15 @@
     export let t: Dict;
     export let lang: string;
 
-    const dispatch = createEventDispatcher<{ pick: { lat: number; lon: number }; gps: void }>();
+    const dispatch = createEventDispatcher<{ pick: { lat: number; lon: number; name?: string }; gps: void }>();
     let query = '';
     let places: Place[] = [];
     let message = '';
     let timer: ReturnType<typeof setTimeout> | undefined;
     let token = 0;
 
-    function pick(p: { lat: number; lon: number }) {
-        dispatch('pick', { lat: p.lat, lon: p.lon });
+    function pick(p: { lat: number; lon: number; name?: string }) {
+        dispatch('pick', { lat: p.lat, lon: p.lon, name: p.name });
         places = [];
         query = '';
         message = '';

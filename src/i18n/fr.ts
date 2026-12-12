@@ -269,6 +269,11 @@ export const fr: Dict = {
             'Indice purement météorologique (modèle) : il ne mesure ni l’épaisseur, ni la cohésion, ni la sécurité de la glace, et ne remplace ni le bulletin d’avalanche ni votre jugement sur place.',
         credit: 'Inspiré de l’organigramme DeBruin et des conseils de Lacrux (P. von Känel).',
     },
+    mobile: {
+        hint: 'Touchez la carte pour choisir une cascade, ou cherchez un lieu plus bas.',
+        ice: 'Glace',
+        weather: 'Météo',
+    },
     search: {
         placeholder: 'Lieu ou coordonnées (45.98, 6.93)',
         gps: 'Ma position',

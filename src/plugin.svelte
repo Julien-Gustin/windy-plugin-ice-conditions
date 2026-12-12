@@ -82,7 +82,7 @@
                 <ScoreCard {t} {result} {day} />
                 <CompareCard {t} status={compareStatus} result={modelAgreement} />
                 <TodayCard {t} {result} {day} {best} />
-                <DaysCard {t} rows={dailyRows(shown)} snowDepthCm={buildReport(dayShown).snowDepthCm} {day} />
+                <DaysCard {t} rows={dayRows} snowDepthCm={buildReport(dayShown).snowDepthCm} {day} />
                 <IceTypeCard {t} pattern={result.pattern} cooling={result.cooling} {day} />
                 <ChartCard {t} data={shown} result={baseResult} bind:pastDays bind:forecastDays on:range={clampRange} />
                 <AvalancheCard {t} avalanche={result.avalanche} />
@@ -205,6 +205,8 @@
     $: best = dayData ? bestWindow(dayData, cfg) : null;
     /** Chart: real time line. Bulletin: from the chosen day. */
     $: shown = data ? displayWindow(data, pastDays, forecastDays) : null;
+    /** Day-by-day table: always reaches tomorrow. */
+    $: dayRows = data ? dailyRows(displayWindow(data, pastDays, Math.max(forecastDays, 2))) : [];
     $: dayShown = dayData ? displayWindow(dayData, pastDays, forecastDays) : null;
     $: modelAgreement =
         result && data

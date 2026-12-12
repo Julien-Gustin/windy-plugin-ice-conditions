@@ -50,16 +50,24 @@ export const scoringConfig = {
         floors: { 'no-ice': 95, 'rain-wash': 85, 'prolonged-thaw': 80, 'freeze-thaw': 55 } as Record<string, number>,
     },
 
+    /**
+     * Cooling that weakens the ice (see cooling.ts), measured on 24 h running means so the day/night cycle
+     * does not count. Drastic: ≥ 10 °C lost within 24 h, then cold (thermal contraction, cracks, columns may
+     * collapse). Progressive: ≥ 8 °C lost over 2 to 6 days, ending in intense cold (brittle ice).
+     */
+    cooling: {
+        drop24: 10,
+        drasticAfterMax: -6,
+        progressiveMinDrop: 8,
+        progressiveMinHours: 48,
+        progressiveLookbackDays: 6,
+        progressiveEndMax: -8,
+    },
+
     /** Thresholds that decide the ice type (see detectPattern). */
     patterns: {
-        /** Drop of the daily mean within 2 days that counts as a drastic cooling. */
-        shockDrop: 8,
-        /** …followed by days all colder than this. */
-        shockAfterMax: -5,
         /** Daily mean at or below which cold is "intense" (brittle). */
         brittleMean: -10,
-        /** Progressive cooling: total decline over the history, and the mean it ends at. */
-        progressive: { minDecline: 6, endMean: -6 },
         /** "No ice": ≥ 80 % of days with a mean at least this warm and no night frost. */
         noIceMean: 5,
         /** "Sorbet": stable around 0 °C. */

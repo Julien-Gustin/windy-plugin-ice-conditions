@@ -118,6 +118,12 @@ export const en: Dict = {
     iceType: {
         title: 'Likely ice type',
         note: 'Inferred from the weather (hypothesis): confirm on site.',
+        cooling: {
+            drastic: 'Drastic fall of {v} °C in 24 h ({when}), down to {end} °C',
+            progressive: 'Progressive fall of {v} °C over {n} d ({when}), down to {end} °C',
+            past: 'on {date}',
+            future: 'forecast for {date}',
+        },
         types: {
             'insufficient-data': {
                 icon: '❔',

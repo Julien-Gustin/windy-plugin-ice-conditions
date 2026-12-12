@@ -126,7 +126,7 @@ describe('scoring scenarios', () => {
         expect(r.pattern).toBe('sorbet');
         expect(r.overall).toBeLessThanOrEqual(55);
     });
-    it('progressive cooling into intense cold → brittle', () => {
+    it('progressive cooling into intense cold → progressive (Petzl), then brittle once the cold has settled', () => {
         const r = scoreIce(
             make(
                 [
@@ -144,7 +144,9 @@ describe('scoring scenarios', () => {
                 6,
             ),
         );
-        expect(r.pattern).toBe('cold-brittle');
+        expect(r.pattern).toBe('progressive-cooling');
+        expect(r.cooling!.kind).toBe('progressive');
+        expect(scoreIce(make(rep(-14, 2, 10), 6)).pattern).toBe('cold-brittle');
     });
     it('steady cooling over days (no shock, not yet intense) → progressive cooling', () => {
         const r = scoreIce(
@@ -285,5 +287,45 @@ describe('open-meteo client', () => {
         await fetchWeather(48, 9, { pastDays: 3, forecastDays: 7, model: 'best_match' }, f);
         expect(a.elevation).toBe(1200);
         expect(calls).toBe(1);
+    });
+});
+
+describe('cooling detection (hourly, Petzl curves)', () => {
+    /** 4 mild days (+3 °C), then `curve(h)` for 72 h, then flat; now = `nowDay` noon. */
+    function curve(fn: (h: number) => number, nowDay: number): Forecast {
+        const time: string[] = [];
+        const temp: number[] = [];
+        for (let i = 0; i < 240; i++) {
+            const h = i % 24;
+            time.push(`2026-12-${String(1 + Math.floor(i / 24)).padStart(2, '0')}T${String(h).padStart(2, '0')}:00`);
+            temp.push(i < 96 ? 3 + 2 * Math.sin(((h - 9) / 24) * 2 * Math.PI) : fn(Math.min(i - 96, 71)));
+        }
+        return {
+            lat: 45,
+            lon: 6,
+            elevation: 1500,
+            hourly: { time, temp },
+            source: 't',
+            model: 't',
+            nowIso: `2026-12-${String(1 + nowDay).padStart(2, '0')}T12:00`,
+        };
+    }
+    const progressive = (h: number) => 4 - (17 * h) / 60 + Math.sin(h / 3); // +4 → −13 over 2.5 days
+    const drastic = (h: number) => (h < 14 ? 4 : h < 24 ? 4 - 2.2 * (h - 14) : -15 + 2 * Math.sin(h / 5)); // −22 °C in 10 h
+
+    it('tells a progressive cooling from a drastic one', () => {
+        for (const day of [6, 7, 8]) {
+            expect(scoreIce(curve(progressive, day)).pattern).toBe('progressive-cooling');
+            expect(scoreIce(curve(drastic, day)).pattern).toBe('sudden-cooling');
+        }
+    });
+
+    it('reports the size of the fall and whether it is forecast', () => {
+        const past = scoreIce(curve(drastic, 7)).cooling!;
+        expect(past.dropC).toBeGreaterThan(15);
+        expect(past.future).toBe(false);
+        const ahead = scoreIce(curve(drastic, 4)).cooling!;
+        expect(ahead.kind).toBe('drastic');
+        expect(ahead.future).toBe(true);
     });
 });

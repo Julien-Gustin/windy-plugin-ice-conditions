@@ -79,7 +79,13 @@ export interface Dict {
         thaw: string; // {n}
         table: { past: string; next: string; snow: string; rain: string; wind: string; gust: string; depth: string };
     };
-    iceType: { title: string; note: string; types: Record<Pattern, { icon: string; name: string; desc: string }> };
+    iceType: {
+        title: string;
+        note: string;
+        /** Evidence line: {v} fall °C, {n} days, {end} °C reached, {when} = past/future. */
+        cooling: { drastic: string; progressive: string; past: string; future: string };
+        types: Record<Pattern, { icon: string; name: string; desc: string }>;
+    };
     avalanche: {
         title: string;
         info: string;

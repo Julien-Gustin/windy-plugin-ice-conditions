@@ -9,22 +9,57 @@
             <div class="size-s">{type.desc}</div>
         </div>
     </div>
+    {#if cooling}
+        <div class="evidence" class:drastic={cooling.kind === 'drastic'}>
+            {cooling.kind === 'drastic' ? '💥' : '📉'}
+            {fill(t.iceType.cooling[cooling.kind], {
+                v: num(t, cooling.dropC),
+                n: Math.max(1, Math.round(cooling.hours / 24)),
+                end: num(t, cooling.endC),
+                when: fill(cooling.future ? t.iceType.cooling.future : t.iceType.cooling.past, {
+                    date: formatDate(cooling.date),
+                }),
+            })}
+        </div>
+    {/if}
     <div class="size-xs muted">{t.iceType.note}</div>
 </Card>
 
 <script lang="ts">
     import Card from './Card.svelte';
-    import type { Dict } from '../../i18n';
+    import { fill, num, type Dict } from '../../i18n';
+    import type { CoolingEvent } from '../../scoring/cooling';
     import type { Pattern } from '../../types/scoring';
     import { curvePath } from '../ice-type';
 
     export let t: Dict;
     export let pattern: Pattern;
+    export let cooling: CoolingEvent | null = null;
+
+    const formatDate = (date: string) =>
+        new Date(`${date}T12:00:00Z`).toLocaleDateString(t.app.locale, {
+            day: 'numeric',
+            month: 'short',
+            timeZone: 'UTC',
+        });
 
     $: type = t.iceType.types[pattern];
 </script>
 
 <style lang="less">
+    .evidence {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 8px;
+        margin-bottom: 6px;
+        border-radius: 8px;
+        background: rgba(251, 140, 0, 0.15);
+        border-left: 3px solid #fb8c00;
+        &.drastic {
+            background: rgba(229, 57, 53, 0.15);
+            border-left-color: #e53935;
+        }
+    }
     .row {
         display: flex;
         gap: 12px;

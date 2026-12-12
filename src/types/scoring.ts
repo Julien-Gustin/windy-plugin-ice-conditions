@@ -1,5 +1,6 @@
 import type { AvalancheIndicator, DayStats } from './weather';
 import type { Decision } from './decision';
+import type { CoolingEvent } from '../scoring/cooling';
 
 export type Pattern =
     | 'insufficient-data'
@@ -56,6 +57,8 @@ export interface ScoreResult {
     preservation: number; // 0-100
     thawRisk: number; // 0-100 (higher = worse)
     pattern: Pattern;
+    /** Drastic or progressive cooling found in the analysis window. */
+    cooling: CoolingEvent | null;
     fddHistory: number;
     fddForecast: number;
     consecutiveFreezingDays: number;

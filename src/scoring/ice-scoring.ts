@@ -6,6 +6,7 @@ import { avalancheIndicator } from './avalanche';
 import { decide } from './decision';
 import { scoreToday } from './today';
 import { todayOf } from '../utils/series';
+import { detectCooling, type CoolingEvent } from './cooling';
 import { clamp, fdd, netFreezingPotential, toDailyStats } from '../utils/temperature';
 
 /**
@@ -34,19 +35,19 @@ export function formationMeans(data: Forecast, history: DayStats[], cfg: Scoring
 
 // ── Ice type ─────────────────────────────────────────────────────────────────
 
-/** Ice type from the shape of the temperature curve alone (history + the next 3 days). */
-export function detectPattern(history: DayStats[], forecast: DayStats[], cfg: ScoringConfig = scoringConfig): Pattern {
+/** Ice type from the shape of the temperature curve (history + the next 3 days) and the detected cooling. */
+export function detectPattern(
+    history: DayStats[],
+    forecast: DayStats[],
+    cooling: CoolingEvent | null = null,
+    cfg: ScoringConfig = scoringConfig,
+): Pattern {
     const p = cfg.patterns;
     const combined = [...history, ...forecast.slice(0, 3)];
     if (combined.length < 3) return 'insufficient-data';
 
-    // Drastic cooling: big drop of the daily mean within 2 days, then still cold
-    for (let i = 1; i < combined.length; i++) {
-        const before = Math.max(combined[i - 1].mean, i > 1 ? combined[i - 2].mean : -Infinity);
-        if (before - combined[i].mean >= p.shockDrop && combined.slice(i).every(d => d.mean < p.shockAfterMax)) {
-            return 'sudden-cooling';
-        }
-    }
+    // Drastic cooling then cold: the ice stays fragile as long as the cold lasts
+    if (cooling?.kind === 'drastic') return 'sudden-cooling';
 
     // Far too warm: the ice has melted / cannot form
     const warm = combined.filter(d => d.mean >= p.noIceMean).length;
@@ -70,17 +71,12 @@ export function detectPattern(history: DayStats[], forecast: DayStats[], cfg: Sc
     if (recent.every(d => Math.abs(d.mean) <= s.maxAbsMean && d.max <= s.maxTemp && d.min >= s.minTemp))
         return 'sorbet';
 
+    // Progressive cooling into intense cold (before "cold-brittle": it is the more specific case)
+    if (cooling?.kind === 'progressive') return 'progressive-cooling';
+
     // Intense cold established
     const last2 = history.slice(-2);
     if (last2.length && last2.every(d => d.mean <= p.brittleMean)) return 'cold-brittle';
-
-    // Progressive cooling over several days: steady decline, no single shock
-    if (history.length >= 3) {
-        const decline = history[0].mean - history[history.length - 1].mean;
-        if (decline >= p.progressive.minDecline && history[history.length - 1].mean <= p.progressive.endMean) {
-            return 'progressive-cooling';
-        }
-    }
 
     // Recovery: a thaw, then freezing days up to now (the ice rebuilds if water still flows)
     const lastThaw = history.reduce((idx, d, i) => (d.max > cfg.decision.warmDayMax || d.min > 0 ? i : idx), -1);
@@ -234,7 +230,8 @@ function combine(f: number, p: number, thaw: number, pattern: Pattern, decision:
 export function scoreIce(data: Forecast, cfg: ScoringConfig = scoringConfig): ScoreResult {
     const { history, forecast } = splitDays(data, cfg);
     const decision = decide(data, cfg);
-    const pattern = refinePattern(detectPattern(history, forecast, cfg), decision);
+    const cooling = detectCooling(data, cfg);
+    const pattern = refinePattern(detectPattern(history, forecast, cooling, cfg), decision);
 
     const formation = scoreFormation(data, history, forecast, cfg);
     const preservation = scorePreservation(forecast, cfg);
@@ -248,6 +245,7 @@ export function scoreIce(data: Forecast, cfg: ScoringConfig = scoringConfig): Sc
         preservation: Math.round(preservation.score),
         thawRisk: Math.round(thaw.score),
         pattern,
+        cooling,
         today: scoreToday(data, cfg),
         decision,
         avalanche: avalancheIndicator(data, cfg),

@@ -119,6 +119,12 @@ export const fr: Dict = {
     iceType: {
         title: 'Type de glace probable',
         note: 'Déduit de la météo (hypothèse) : à confirmer sur place.',
+        cooling: {
+            drastic: 'Chute brutale de {v} °C en 24 h ({when}), jusqu’à {end} °C',
+            progressive: 'Baisse progressive de {v} °C en {n} j ({when}), jusqu’à {end} °C',
+            past: 'le {date}',
+            future: 'prévue le {date}',
+        },
         types: {
             'insufficient-data': {
                 icon: '❔',

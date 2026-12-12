@@ -56,7 +56,7 @@
             <TodayCard {t} {result} {best} />
             <BulletinCard {t} bulletin={buildBulletin(shown)} report={buildReport(shown)} />
             <ChartCard {t} data={shown} {result} bind:pastDays bind:forecastDays on:range={clampRange} />
-            <IceTypeCard {t} pattern={result.pattern} />
+            <IceTypeCard {t} pattern={result.pattern} cooling={result.cooling} />
             <AvalancheCard {t} avalanche={result.avalanche} />
             <AdviceCard {t} {result} />
             <ColorsCard {t} />

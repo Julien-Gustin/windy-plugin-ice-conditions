@@ -205,7 +205,10 @@ describe('today / tomorrow', () => {
 });
 
 describe('model comparison', () => {
-    const run = (model: string, overall: number) => ({ model, result: { overall } as ReturnType<typeof scoreIce> });
+    const run = (model: string, overall: number, weather: number | null = 50) => ({
+        model,
+        result: { overall, today: { score: weather } } as ReturnType<typeof scoreIce>,
+    });
 
     it('measures reliability from the spread of scores', () => {
         expect(agreement([run('a', 60), run('b', 65)])!.reliability).toBe('high');
@@ -214,6 +217,13 @@ describe('model comparison', () => {
         expect(low.reliability).toBe('low');
         expect(low.spread).toBe(50);
         expect(agreement([run('a', 60)])).toBeNull();
+    });
+
+    it('measures the weather agreement separately', () => {
+        const a = agreement([run('a', 60, 90), run('b', 62, 40)])!;
+        expect(a.reliability).toBe('high');
+        expect(a.weather).toEqual({ spread: 50, reliability: 'low' });
+        expect(agreement([run('a', 60, 90), run('b', 62, null)])!.weather).toBeNull();
     });
 
     it('never compares a model with itself', () => {

@@ -157,7 +157,9 @@ export interface Dict {
         model: string;
         overall: string;
         today: string;
-        reliability: Record<Reliability, string>; // {v}
+        agreement: string;
+        spread: string; // {v}
+        reliability: Record<Reliability, string>;
         loading: string;
         error: string;
     };

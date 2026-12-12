@@ -12,17 +12,18 @@
     <div class="strip">
         {#each w.hours as slot}
             <button
-                class="sq {slot.quality}"
+                class="col"
                 class:past={slot.past}
                 class:chosen={w.start !== null && w.end !== null && slot.hour >= w.start && slot.hour < w.end}
                 class:picked={picked === slot}
                 aria-label={hour(slot.hour)}
                 on:click={() => (picked = picked === slot ? null : slot)}
-            />
+            >
+                <span class="h">{slot.hour}</span>
+                <span class="sq {slot.quality}" />
+                <span class="t">{slot.temp === null ? '–' : Math.round(slot.temp)}°</span>
+            </button>
         {/each}
-    </div>
-    <div class="ticks">
-        <span>{hour(w.hours[0].hour)}</span><span>{hour(w.hours[w.hours.length - 1].hour + 1)}</span>
     </div>
     {#if picked}
         <div class="detail">
@@ -81,17 +82,47 @@
     }
     .strip {
         display: flex;
-        gap: 3px;
+        gap: 2px;
         margin-top: 8px;
     }
-    .sq {
+    .col {
         flex: 1;
-        height: 16px;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
         padding: 0;
         border: 0;
-        border-radius: 3px;
+        background: none;
+        color: inherit;
         cursor: pointer;
-        opacity: 0.55;
+        opacity: 0.6;
+        &.chosen {
+            opacity: 1;
+        }
+        &.past {
+            opacity: 0.3;
+        }
+        &.picked .sq {
+            box-shadow: 0 0 0 2px #fff;
+        }
+    }
+    .h,
+    .t {
+        font-size: 10px;
+        line-height: 1;
+    }
+    .h {
+        opacity: 0.7;
+    }
+    .t {
+        font-weight: 700;
+    }
+    .sq {
+        width: 100%;
+        height: 16px;
+        border-radius: 3px;
         &.good {
             background: @good;
         }
@@ -101,22 +132,6 @@
         &.bad {
             background: @bad;
         }
-        &.chosen {
-            opacity: 1;
-        }
-        &.past {
-            opacity: 0.2;
-        }
-        &.picked {
-            box-shadow: 0 0 0 2px #fff;
-        }
-    }
-    .ticks {
-        display: flex;
-        justify-content: space-between;
-        font-size: 10px;
-        opacity: 0.65;
-        margin-top: 2px;
     }
     .detail {
         margin-top: 4px;

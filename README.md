@@ -12,7 +12,7 @@ A [Windy](https://www.windy.com) plugin that estimates **meteorological ice-clim
 | Settings | Place search, coordinates or GPS (needed on phones, where the plugin covers the map), clicked location, icefall altitude and aspect, weather model (auto = finest model covering the spot), map layer toggle |
 | Favourite icefalls | Saved icefalls with their overall and today scores, synced with the Windy account |
 | Ice potential | Score 0–100 with formation, preservation and thaw-risk sub-scores. Each ⓘ shows the formula with the location's own numbers |
-| Model comparison | Same score with 2 other models; the spread gives the reliability |
+| Model comparison | Ice potential and day weather with 2 other models; the spread of each gives its reliability |
 | Today / tomorrow | Switch at the top: score, day conditions, bulletin, best window and ice type for today or tomorrow |
 | Today's conditions | Weather for the climbers on the chosen day (rain, falling snow, wind, wind chill, dripping ice, overcast), each with a green or red dot and its points, and the best climbing window (green / orange / red hours; tap an hour for its temperature and cause) |
 | Weather bulletin | Sentences for the day, the past range and the coming days, snow, rain, wind (with direction) and snow-depth totals |
@@ -87,7 +87,7 @@ Scores are always computed on fixed analysis windows: 30 days of daily means for
 
 **Cooling.** Weiss et al. 2011 link icefall collapses to low temperatures (< −10 °C) and to dramatic air cooling of "several °C per hour over several hours" (e.g. +6 → −9 °C in one night). Drastic: ≥ 10 °C within 6 h, or a 10 °C fall of the 24 h mean within a day, with no thaw afterwards. Progressive: ≥ 8 °C over 2–6 days into ≤ −8 °C.
 
-**Model comparison.** The location is scored again with ECMWF IFS, NOAA GFS or DWD ICON. Spread ≤ 10 pts: high reliability, ≤ 25: medium, above: low.
+**Model comparison.** The location is scored again with ECMWF IFS, NOAA GFS or DWD ICON. The ice score and the day weather score each get their own reliability: spread ≤ 10 pts reliable, ≤ 25 fair, above uncertain.
 
 All thresholds are in `src/scoring/scoring-config.ts`.
 

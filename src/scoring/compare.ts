@@ -8,11 +8,22 @@ export interface ModelRun {
 
 export type Reliability = 'high' | 'medium' | 'low';
 
-export interface Agreement {
-    runs: ModelRun[];
-    /** Max − min of the overall scores (pts). */
+export interface Spread {
+    /** Max − min of the scores (pts). */
     spread: number;
     reliability: Reliability;
+}
+
+export interface Agreement extends Spread {
+    runs: ModelRun[];
+    /** Same for the climbers' weather of the day (null when a model has no data for it). */
+    weather: Spread | null;
+}
+
+function spreadOf(scores: number[], cfg: ScoringConfig): Spread {
+    const spread = Math.max(...scores) - Math.min(...scores);
+    const c = cfg.compare;
+    return { spread, reliability: spread <= c.highSpread ? 'high' : spread <= c.mediumSpread ? 'medium' : 'low' };
 }
 
 /** Models to compare with the one in use: the configured references, without duplicates. */
@@ -26,9 +37,13 @@ export function comparisonModels(used: string, cfg: ScoringConfig = scoringConfi
  */
 export function agreement(runs: ModelRun[], cfg: ScoringConfig = scoringConfig): Agreement | null {
     if (runs.length < 2) return null;
-    const scores = runs.map(r => r.result.overall);
-    const spread = Math.max(...scores) - Math.min(...scores);
-    const c = cfg.compare;
-    const reliability: Reliability = spread <= c.highSpread ? 'high' : spread <= c.mediumSpread ? 'medium' : 'low';
-    return { runs, spread, reliability };
+    const weather = runs.map(r => r.result.today.score);
+    return {
+        runs,
+        ...spreadOf(
+            runs.map(r => r.result.overall),
+            cfg,
+        ),
+        weather: weather.every((v): v is number => v != null) ? spreadOf(weather, cfg) : null,
+    };
 }

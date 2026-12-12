@@ -4,9 +4,6 @@
     {:else if status === 'error' || !result}
         <p class="muted">{t.compare.error}</p>
     {:else}
-        <div class="verdict {result.reliability}">
-            {fill(t.compare.reliability[result.reliability], { v: result.spread })}
-        </div>
         <table>
             <thead><tr><th>{t.compare.model}</th><th>{t.compare.overall}</th><th>{t.compare.today}</th></tr></thead>
             <tbody>
@@ -14,10 +11,31 @@
                     <tr class:used={i === 0}>
                         <td>{t.settings.models[run.model] ?? run.model}</td>
                         <td style:color={scoreColor(run.result.overall)}>{run.result.overall}</td>
-                        <td>{run.result.today.score ?? t.app.noData}</td>
+                        <td style:color={run.result.today.score == null ? null : scoreColor(run.result.today.score)}>
+                            {run.result.today.score ?? t.app.noData}
+                        </td>
                     </tr>
                 {/each}
             </tbody>
+            <tfoot>
+                <tr>
+                    <td>{t.compare.agreement}</td>
+                    <td
+                        ><span class="badge {result.reliability}" title={fill(t.compare.spread, { v: result.spread })}
+                            >{t.compare.reliability[result.reliability]}</span
+                        ></td
+                    >
+                    <td>
+                        {#if result.weather}
+                            <span
+                                class="badge {result.weather.reliability}"
+                                title={fill(t.compare.spread, { v: result.weather.spread })}
+                                >{t.compare.reliability[result.weather.reliability]}</span
+                            >
+                        {/if}
+                    </td>
+                </tr>
+            </tfoot>
         </table>
     {/if}
 </Card>
@@ -34,9 +52,9 @@
 </script>
 
 <style lang="less">
-    .verdict {
+    .badge {
+        font-size: 11px;
         font-weight: 700;
-        margin-bottom: 6px;
         &.high {
             color: #66bb6a;
         }
@@ -65,6 +83,13 @@
     td {
         padding: 3px 0;
         border-top: 1px solid rgba(128, 128, 128, 0.18);
+    }
+    tfoot td {
+        border-top: 1px solid rgba(128, 128, 128, 0.45);
+        padding-top: 5px;
+    }
+    tfoot td:first-child {
+        opacity: 0.65;
     }
     tr.used td:first-child {
         font-weight: 700;

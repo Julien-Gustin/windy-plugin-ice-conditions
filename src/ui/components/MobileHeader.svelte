@@ -40,6 +40,20 @@
             {/if}
             <span class="more">{expanded ? '⌄' : '⌃'}</span>
         </button>
+        {#if best}
+            <div class="mini" aria-label={t.window.title}>
+                {#each best.hours as slot}
+                    <span
+                        class="h {slot.quality}"
+                        class:past={slot.past}
+                        class:chosen={best.start !== null &&
+                            best.end !== null &&
+                            slot.hour >= best.start &&
+                            slot.hour < best.end}><small>{slot.hour}</small></span
+                    >
+                {/each}
+            </div>
+        {/if}
         <div class="type">{t.iceType.types[result.pattern].icon} {t.iceType.types[result.pattern].name}</div>
     {/if}
 </header>
@@ -125,6 +139,39 @@
         margin: 8px 0 2px;
         font-size: 13px;
         opacity: 0.85;
+    }
+    .mini {
+        display: flex;
+        gap: 2px;
+        margin: 6px 0 2px;
+        .h {
+            flex: 1;
+            min-width: 0;
+            height: 16px;
+            border-radius: 3px;
+            text-align: center;
+            line-height: 16px;
+            opacity: 0.55;
+            &.good {
+                background: #43a047;
+            }
+            &.fair {
+                background: #fb8c00;
+            }
+            &.bad {
+                background: #e53935;
+            }
+            &.chosen {
+                opacity: 1;
+            }
+            &.past {
+                opacity: 0.3;
+            }
+        }
+        small {
+            font-size: 9px;
+            color: #fff;
+        }
     }
     .summary {
         display: flex;

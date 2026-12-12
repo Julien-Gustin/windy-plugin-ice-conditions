@@ -1,7 +1,13 @@
 <!-- Desktop / tablet: Windy's right pane. Phone: a bottom sheet ('small' layout) under the map, with a summary
      header and the cards scrolling below; tapping the map updates it. -->
-<section class={isMobile ? 'sheet' : 'plugin__content'} class:ice={true} class:expanded={sheetOpen}>
-    {#if isMobile}
+<section
+    class={compact ? 'sheet' : 'plugin__content'}
+    class:ice={true}
+    class:expanded={sheetOpen}
+    class:floating={compact && !isMobile}
+    bind:this={root}
+>
+    {#if compact}
         <MobileHeader
             {t}
             {loc}
@@ -14,6 +20,7 @@
             expanded={sheetOpen}
             on:day={e => pickDay(e.detail)}
             on:toggle={() => (sheetOpen = !sheetOpen)}
+            on:close={() => bcast.emit('rqstClose', name)}
         />
     {:else}
         <div
@@ -27,9 +34,9 @@
         </div>
     {/if}
 
-    <div class:sheet-body={isMobile} bind:this={body}>
+    <div class:sheet-body={compact} bind:this={body}>
         <div class="topbar">
-            {#if !isMobile}<div class="seg day">
+            {#if !compact}<div class="seg day">
                     {#each t.app.days as label, i}<button class:active={day === i} on:click={() => pickDay(i ? 1 : 0)}
                             >{label}</button
                         >{/each}
@@ -96,9 +103,29 @@
 <script lang="ts">
     import bcast from '@windy/broadcast';
     import { centerMap, map, markers } from '@windy/map';
-    import { singleclick } from '@windy/singleclick';
+    import { register, release, singleclick } from '@windy/singleclick';
     import { getGPSlocation, getMyLatestPos } from '@windy/geolocation';
     import { isMobile } from '@windy/rootScope';
+
+    /**
+     * Bottom-sheet layout: phones, and narrow screens that Windy treats as a tablet (it then uses the desktop
+     * pane, which covers the whole screen; see `uncoverMap`).
+     */
+    const compact = isMobile || (typeof window !== 'undefined' && window.innerWidth < 600);
+    let root: HTMLElement;
+    let restoreAncestors: (() => void) | null = null;
+
+    /** In Windy's desktop pane on a narrow screen: make its containers see-through so the map stays usable. */
+    function uncoverMap() {
+        const saved: [HTMLElement, string][] = [];
+        for (let el = root?.parentElement; el && el !== document.body; el = el.parentElement) {
+            saved.push([el, el.style.cssText]);
+            el.style.background = 'transparent';
+            el.style.boxShadow = 'none';
+            el.style.pointerEvents = 'none';
+        }
+        restoreAncestors = () => saved.forEach(([el, css]) => (el.style.cssText = css));
+    }
     import { setUrl } from '@windy/location';
     import type { LatLon } from '@windy/interfaces';
     import { onDestroy, onMount } from 'svelte';
@@ -381,13 +408,18 @@
 
     /** Called by Windy with the URL / context-menu location, or nothing when opened from the menu. */
     export const onopen = (params?: LatLon) => {
-        const p = params ?? getMyLatestPos();
+        // Reopened from the menu: keep the place already chosen; the GPS position is only a first default.
+        const p = params ?? (loc ? null : getMyLatestPos());
         if (!p) return;
         centerMap({ lat: p.lat, lon: p.lon, zoom: 9 });
         setLocation(p);
     };
 
     onMount(() => {
+        // Phones: the bottom-sheet layout is not always registered for map taps by Windy, so ask for them
+        // explicitly; taps outside a listener (topic 'click') would otherwise open Windy's weather picker.
+        register(name, 'high');
+        if (compact && !isMobile) uncoverMap();
         singleclick.on(name, onClick);
         store.load().then(d => (user = d));
     });
@@ -395,6 +427,8 @@
         layer.disable();
         marker?.remove();
         singleclick.off(name, onClick);
+        release(name, 'high');
+        restoreAncestors?.();
     });
 </script>
 
@@ -447,7 +481,7 @@
     .sheet {
         display: flex;
         flex-direction: column;
-        height: 250px;
+        height: 220px;
         max-height: 80vh;
         background: rgba(32, 34, 38, 0.97);
         color: #fff;
@@ -455,6 +489,15 @@
         transition: height 0.2s;
         &.expanded {
             height: 72vh;
+        }
+        &.floating {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1000;
+            pointer-events: auto;
+            border-radius: 12px 12px 0 0;
         }
     }
     .sheet-body {

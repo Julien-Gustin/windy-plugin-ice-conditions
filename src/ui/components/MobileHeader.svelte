@@ -14,10 +14,11 @@
                     >{label}</button
                 >{/each}
         </div>
+        <button class="close" aria-label="close" on:click={() => dispatch('close')}>✕</button>
     </div>
 
     {#if !loc}
-        <p class="hint">{t.mobile.hint}</p>
+        <p class="hint">{t.mobile.hint} <span class="muted">v{config.version}</span></p>
     {:else if loading && !result}
         <p class="hint">{t.app.loading}</p>
     {:else if result}
@@ -44,6 +45,7 @@
 </header>
 
 <script lang="ts">
+    import config from '../../pluginConfig';
     import { createEventDispatcher } from 'svelte';
     import type { LatLon } from '@windy/interfaces';
     import { num, type Dict } from '../../i18n';
@@ -61,10 +63,20 @@
     export let loading: boolean;
     export let expanded: boolean;
 
-    const dispatch = createEventDispatcher<{ day: 0 | 1; toggle: void }>();
+    const dispatch = createEventDispatcher<{ day: 0 | 1; toggle: void; close: void }>();
 </script>
 
 <style lang="less">
+    .close {
+        margin-left: 6px;
+        padding: 2px 6px;
+        border: 0;
+        background: none;
+        color: inherit;
+        font-size: 16px;
+        opacity: 0.7;
+        cursor: pointer;
+    }
     .head {
         flex: none;
         /* clear of Windy's close button in the top right corner */

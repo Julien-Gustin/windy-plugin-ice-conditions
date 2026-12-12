@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dictionaries, fill, num } from '../src/i18n';
-import { bulletinLines } from '../src/ui/bulletin-text';
+import { dailyRows } from '../src/scoring/days';
+import { compassIndex } from '../src/utils/series';
 
 describe('i18n helpers', () => {
     it('formats numbers per language', () => {
@@ -20,27 +21,32 @@ describe('i18n helpers', () => {
     });
 });
 
-describe('bulletin text', () => {
-    it('writes readable sentences in French', () => {
-        const lines = bulletinLines(dictionaries.fr, {
-            today: {
-                min: -8.2,
-                max: -2.4,
-                freezingHours: 24,
-                hours: 24,
-                cloud: 10,
-                windMax: 40,
-                gustMax: 55,
-                windDir: 310,
-                rainMm: 0,
-                snowCm: 3,
+describe('day by day', () => {
+    it('gives one row per day with its offset from today and the prevailing wind', () => {
+        const time: string[] = [];
+        for (let d = 1; d <= 3; d++)
+            for (let h = 0; h < 24; h++) time.push(`2026-12-0${d}T${String(h).padStart(2, '0')}:00`);
+        const rows = dailyRows({
+            lat: 45,
+            lon: 6,
+            elevation: 1000,
+            nowIso: '2026-12-02T10:00',
+            source: 't',
+            model: 't',
+            hourly: {
+                time,
+                temp: time.map((_, i) => (i < 24 ? -5 : 2)),
+                rain: time.map((_, i) => (i >= 48 ? 0.5 : 0)),
+                snowfall: time.map(() => 0),
+                wind: time.map(() => 20),
+                gust: time.map(() => 45),
+                windDir: time.map(() => 310),
             },
-            past: { days: 3, min: -9, max: 2, trend: 'cooling', rainMm: 1.25, snowCm: 0, thawDays: 1 },
-            upcoming: null,
         });
-        expect(lines).toEqual([
-            'Aujourd’hui : de -8 à -2 °C, gel 24 h sur 24, ciel dégagé, vent fort (55 km/h, NO), neige 3 cm.',
-            '3 derniers jours : de -9 à 2 °C, en refroidissement, pluie 1,3 mm, au-dessus de 0 °C 1 j.',
-        ]);
+        expect(rows.map(r => r.offset)).toEqual([-1, 0, 1]);
+        expect(rows[0].max).toBe(-5);
+        expect(rows[2].rainMm).toBe(12);
+        expect(rows[1].gustKmh).toBe(45);
+        expect(dictionaries.fr.days.compass[compassIndex(rows[1].windDir!)]).toBe('NO');
     });
 });

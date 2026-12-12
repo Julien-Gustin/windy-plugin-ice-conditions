@@ -1,6 +1,5 @@
 import type { BailKey, ConsiderKey, WarningKey } from '../types/decision';
 import type { Pattern, TodayKey } from '../types/scoring';
-import type { Trend } from '../scoring/bulletin';
 import type { Reliability } from '../scoring/compare';
 import type { Aspect } from '../types/weather';
 
@@ -62,24 +61,12 @@ export interface Dict {
         };
     };
     today: { title: [string, string]; none: string; info: string; factors: Record<TodayKey, string> };
-    bulletin: {
+    days: {
         title: string;
         info: string;
-        today: string; // {d} = day label
-        past: string; // {n}
-        upcoming: string;
-        range: string; // {min} {max}
-        freezing: string; // {h} {n}
-        sky: Record<'clear' | 'mixed' | 'overcast', string>;
-        wind: Record<'calm' | 'moderate' | 'strong', string>; // {v} speed, {d} ', NW' or ''
-        /** 8-point compass, from north clockwise. */
-        compass: [string, string, string, string, string, string, string, string];
-        trend: Record<Trend, string>;
-        dry: string;
-        rain: string;
-        snow: string;
-        thaw: string; // {n}
-        table: { past: string; next: string; snow: string; rain: string; wind: string; gust: string; depth: string };
+        temp: string;
+        depth: string; // {v}
+        compass: string[];
     };
     iceType: {
         title: string;

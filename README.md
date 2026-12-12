@@ -13,9 +13,9 @@ A [Windy](https://www.windy.com) plugin that estimates **meteorological ice-clim
 | Favourite icefalls | Saved icefalls with their overall and today scores, synced with the Windy account |
 | Ice potential | Score 0–100 with formation, preservation and thaw-risk sub-scores. Each ⓘ shows the formula with the location's own numbers |
 | Model comparison | Ice potential and day weather with 2 other models; the spread of each gives its reliability |
-| Today / tomorrow | Switch at the top: score, day conditions, bulletin, best window and ice type for today or tomorrow |
+| Today / tomorrow | Switch at the top: score, day conditions, best window and ice type for today or tomorrow |
 | Today's conditions | Weather for the climbers on the chosen day (rain, falling snow, wind, wind chill, dripping ice, overcast), each with a green or red dot and its points, and the best climbing window (green / orange / red hours; tap an hour for its temperature and cause) |
-| Weather bulletin | Sentences for the day, the past range and the coming days, snow, rain, wind (with direction) and snow-depth totals |
+| Day by day | One row per day shown: min / max, rain, snow, max wind with gusts and direction, model snow depth |
 | Likely ice type | 14 types (sorbet, detached, rain-washed, freeze/thaw, fragile after a drastic cooling, brittle, recovering, snow-covered, no ice, …) with their typical temperature curve |
 | Temperature chart | Displayed range (past / forecast days), hourly history and forecast, 0 °C line, FDD indicators |
 | Avalanche indicator | 1–4 from model snow, wind and rain-on-snow, with a link to the official bulletin |
@@ -53,10 +53,10 @@ src/
     scoring-config.ts        every threshold and weight, documented
     ice-scoring.ts           sub-scores, ice type, overall score
     today.ts  best-window.ts  compare.ts
-    decision.ts  avalanche.ts  bulletin.ts  report.ts
+    decision.ts  avalanche.ts  days.ts  report.ts
   storage/                 favourites: localStorage and Windy plugin storage
   map/                     grid, smoothed raster, Leaflet overlay
-  ui/                      Svelte cards + pure helpers (chart, explanations, bulletin text)
+  ui/                      Svelte cards + pure helpers (chart, explanations)
   i18n/                    fr.ts / en.ts (typed dictionaries)
   utils/                   series helpers, daily stats, cache
 tests/                     unit tests

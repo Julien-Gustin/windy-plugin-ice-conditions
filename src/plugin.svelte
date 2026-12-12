@@ -82,7 +82,7 @@
                 <ScoreCard {t} {result} {day} />
                 <CompareCard {t} status={compareStatus} result={modelAgreement} />
                 <TodayCard {t} {result} {day} {best} />
-                <BulletinCard {t} bulletin={buildBulletin(dayShown)} report={buildReport(dayShown)} {day} />
+                <DaysCard {t} rows={dailyRows(shown)} snowDepthCm={buildReport(dayShown).snowDepthCm} {day} />
                 <IceTypeCard {t} pattern={result.pattern} cooling={result.cooling} {day} />
                 <ChartCard {t} data={shown} result={baseResult} bind:pastDays bind:forecastDays on:range={clampRange} />
                 <AvalancheCard {t} avalanche={result.avalanche} />
@@ -107,7 +107,7 @@
     import { dictionaries, detectLang, fill, type Lang } from './i18n';
     import { IceMapLayer, type LayerStatus } from './map/ice-layer';
     import { bestWindow } from './scoring/best-window';
-    import { buildBulletin } from './scoring/bulletin';
+    import { dailyRows } from './scoring/days';
     import { agreement, comparisonModels } from './scoring/compare';
     import { scoreIce } from './scoring/ice-scoring';
     import { buildReport } from './scoring/report';
@@ -129,7 +129,7 @@
 
     import AdviceCard from './ui/components/AdviceCard.svelte';
     import AvalancheCard from './ui/components/AvalancheCard.svelte';
-    import BulletinCard from './ui/components/BulletinCard.svelte';
+    import DaysCard from './ui/components/DaysCard.svelte';
     import ChartCard from './ui/components/ChartCard.svelte';
     import ColorsCard from './ui/components/ColorsCard.svelte';
     import CompareCard from './ui/components/CompareCard.svelte';
@@ -150,7 +150,7 @@
     let lang: Lang = (localStorage.getItem(LANG_KEY) as Lang | null) ?? detectLang();
     let loc: LatLon | null = null;
     let site: Site = DEFAULT_SITE;
-    /** 0 = today, 1 = tomorrow: day analysed by the score, today, window, bulletin and ice type cards. */
+    /** 0 = today, 1 = tomorrow: day analysed by the score, conditions, window and ice type cards. */
     let day: 0 | 1 = 0;
     let pastDays = 3;
     let forecastDays = 1;

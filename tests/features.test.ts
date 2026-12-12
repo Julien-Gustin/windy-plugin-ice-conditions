@@ -6,8 +6,9 @@ import { scoringConfig } from '../src/scoring/scoring-config';
 import { altitudeShift, applySite, sunHours } from '../src/site/site';
 import { newest, parseUserData, UserStore, type Backend } from '../src/storage/user-data';
 import type { Forecast } from '../src/types/weather';
+import { parseCoords, searchPlaces } from '../src/weather/geocoding';
 import { displayedPastFdd, displayWindow } from '../src/ui/display-window';
-import { compassIndex, prevailingDirection } from '../src/utils/series';
+import { atDay, compassIndex, prevailingDirection } from '../src/utils/series';
 
 /** 3 days (1-3 Dec), daylight 8-16 h, now = 2 Dec `nowHour`; `temp(d, h)` gives the hourly temperature. */
 function make(temp: (d: number, h: number) => number, nowHour = 6, opts: Partial<Forecast['hourly']> = {}): Forecast {
@@ -37,6 +38,43 @@ function make(temp: (d: number, h: number) => number, nowHour = 6, opts: Partial
         daily: { time: ['2026-11-30'], mean: [-5] },
     };
 }
+
+describe('place search', () => {
+    it('reads typed coordinates', () => {
+        expect(parseCoords('45.98, 6.93')).toEqual({ lat: 45.98, lon: 6.93 });
+        expect(parseCoords('45,98; 6,93')).toEqual({ lat: 45.98, lon: 6.93 });
+        expect(parseCoords('-12.5 130')).toEqual({ lat: -12.5, lon: 130 });
+        expect(parseCoords('Argentière')).toBeNull();
+        expect(parseCoords('95, 6')).toBeNull();
+    });
+
+    it('maps geocoding results', async () => {
+        const fake = (async () =>
+            new Response(
+                JSON.stringify({
+                    results: [
+                        {
+                            name: 'Argentière',
+                            latitude: 45.98,
+                            longitude: 6.93,
+                            elevation: 1245,
+                            admin1: 'Auvergne-Rhône-Alpes',
+                            country: 'France',
+                        },
+                    ],
+                }),
+            )) as unknown as typeof fetch;
+        const [p] = await searchPlaces('Argen', 'fr', fake);
+        expect(p).toEqual({
+            name: 'Argentière',
+            detail: 'Auvergne-Rhône-Alpes, France',
+            lat: 45.98,
+            lon: 6.93,
+            elevation: 1245,
+        });
+        expect(await searchPlaces('A', 'fr', fake)).toEqual([]);
+    });
+});
 
 describe('site correction', () => {
     it('cools 6.5 °C per km above the data point', () => {
@@ -109,26 +147,60 @@ describe('best window', () => {
     it('picks the cold daylight hours and avoids the warm afternoon', () => {
         // −4 °C until 11 h, then +2 °C
         const w = bestWindow(make((_, h) => (h < 11 ? -4 : 2)))!;
-        expect(w.dayOffset).toBe(0);
         expect(w.quality).toBe('good');
         expect([w.start, w.end]).toEqual([8, 11]);
+        expect([w.minC, w.maxC]).toEqual([-4, -4]);
     });
 
-    it('ignores hours already past and moves to tomorrow after dark', () => {
-        expect(bestWindow(make(() => -4, 16))!.dayOffset).toBe(1);
-        const w = bestWindow(make(() => -4, 10))!;
-        expect(w.start).toBe(10);
+    it('ignores hours already past, and says when the day is over', () => {
+        expect(bestWindow(make(() => -4, 10))!.start).toBe(10);
+        const over = bestWindow(make(() => -4, 18))!;
+        expect([over.quality, over.reason]).toEqual(['none', 'over']);
     });
 
-    it('reports no window when it rains all day', () => {
-        const w = bestWindow(make(() => -2, 6, { rain: Array(72).fill(1) }))!;
-        expect(w.quality).toBe('none');
-        expect(w.start).toBeNull();
+    it('analyses tomorrow when seen from tomorrow', () => {
+        const w = bestWindow(
+            atDay(
+                make(() => -4, 18),
+                1,
+            ),
+        )!;
+        expect(w.date).toBe('2026-12-03');
+        expect([w.start, w.end]).toEqual([8, 17]);
     });
 
-    it('falls back to a marginal window around 0 °C', () => {
-        const w = bestWindow(make(() => 0.5))!;
-        expect(w.quality).toBe('fair');
+    it('explains a missing or marginal window', () => {
+        expect(bestWindow(make(() => -2, 6, { rain: Array(72).fill(1) }))!.reason).toBe('rain');
+        expect(bestWindow(make(() => 3))!.reason).toBe('warm');
+        const fair = bestWindow(make(() => 2))!;
+        expect([fair.quality, fair.reason]).toEqual(['fair', 'warm']);
+        expect(bestWindow(make(() => -15))!.reason).toBe('cold');
+        expect(bestWindow(make(() => -1))!.reason).toBe('sun'); // clear sky on ice close to 0 °C
+        expect(bestWindow(make(() => -2, 6, { wind: Array(72).fill(35) }))!.reason).toBe('wind');
+    });
+
+    it('rates stable ice around 0 °C as ideal under clouds (ductile, Weiss et al. 2011)', () => {
+        const w = bestWindow(make(() => 0, 6, { cloud: Array(72).fill(90) }))!;
+        expect(w.quality).toBe('good');
+    });
+
+    it('flags hours of rapid cooling', () => {
+        // +4 °C until 11 h, then −3 °C per hour
+        const w = bestWindow(make((_, h) => (h <= 11 ? 4 : 4 - 3 * (h - 11)), 6, { cloud: Array(72).fill(90) }))!;
+        expect(w.hours.find(s => s.hour === 14)!.cause).toBe('cooling');
+    });
+});
+
+describe('today / tomorrow', () => {
+    it('scores tomorrow from its own conditions', () => {
+        // freezing today, rain and +4 °C tomorrow
+        const data = make((d, _) => (d === 2 ? 4 : -6), 10, {
+            rain: Array.from({ length: 72 }, (_, i) => (i >= 48 ? 1 : 0)),
+        });
+        const today = scoreIce(data);
+        const tomorrow = scoreIce(atDay(data, 1));
+        expect(tomorrow.today.date).toBe('2026-12-03');
+        expect(tomorrow.today.score!).toBeLessThan(today.today.score!);
     });
 });
 

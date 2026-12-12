@@ -35,8 +35,8 @@
         border: 0;
         cursor: pointer;
         color: #29b6f6;
-        padding: 0 2px;
-        font-size: 14px;
+        padding: 2px 6px; /* comfortable touch target */
+        font-size: 15px;
     }
     :global(.infobox) {
         white-space: pre-line;

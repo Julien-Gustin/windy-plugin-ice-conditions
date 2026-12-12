@@ -1,55 +1,86 @@
 import type { Forecast } from '../types/weather';
 import { scoringConfig, type ScoringConfig } from './scoring-config';
-import { addDays, todayOf } from '../utils/series';
+import { todayOf } from '../utils/series';
 
 export type HourQuality = 'good' | 'fair' | 'bad';
+
+/** What spoils an hour, in order of severity. */
+export type HourCause = 'cooling' | 'rain' | 'snow' | 'wind' | 'sun' | 'warm' | 'cold';
 
 export interface HourSlot {
     hour: number;
     temp: number | null;
     quality: HourQuality;
-    /** Already over (today only). */
+    /** Main reason when the hour is not good. */
+    cause: HourCause | null;
+    /** Already over. */
     past: boolean;
 }
 
+/** Why the window is marginal or missing. */
+export type WindowReason = HourCause | 'over';
+
 export interface BestWindow {
     date: string;
-    /** 0 = today, 1 = tomorrow. */
-    dayOffset: 0 | 1;
-    /** Daylight hours of that day. */
+    /** Daylight hours of the day. */
     hours: HourSlot[];
     /** Suggested window [start, end) in local hours, null when none. */
     start: number | null;
     end: number | null;
     quality: 'good' | 'fair' | 'none';
+    /** Set for 'fair' and 'none'. */
+    reason: WindowReason | null;
+    /** Temperature range inside the window (°C). */
+    minC: number | null;
+    maxC: number | null;
 }
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
-function quality(temp: number | null, rain: number, cfg: ScoringConfig): HourQuality {
+interface HourWeather {
+    temp: number | null;
+    rain: number;
+    snow: number;
+    /** Max of wind and gusts (km/h). */
+    wind: number;
+    /** Clear sky (cloud cover ≤ sunCloudMax). */
+    clear: boolean;
+    /** Cooling rate over the last 3 h (°C/h, positive = cooling). */
+    coolingRate: number;
+}
+
+/**
+ * Quality of one daylight hour and its main cause. Bad: rapid cooling (collapse risk), rain, too warm, storm
+ * wind. Fair: wet (just above 0 °C), very cold (brittle), windy, snowing, or direct sun on ice close to 0 °C. When the icefall's aspect is known,
+ * the sun is already in the corrected temperature, so it is not counted twice.
+ */
+function rate(
+    x: HourWeather,
+    aspectKnown: boolean,
+    cfg: ScoringConfig,
+): { quality: HourQuality; cause: HourCause | null } {
     const w = cfg.window;
-    if (temp === null || rain >= w.rainMm || temp > w.fairMax) return 'bad';
-    if (temp > w.goodMax || temp < w.brittleMin) return 'fair';
-    return 'good';
+    if (x.temp === null) return { quality: 'bad', cause: null };
+    if (x.coolingRate >= w.coolingRateCH) return { quality: 'bad', cause: 'cooling' };
+    if (x.rain >= w.rainMm) return { quality: 'bad', cause: 'rain' };
+    if (x.temp > w.fairMax) return { quality: 'bad', cause: 'warm' };
+    if (x.wind >= w.windBad) return { quality: 'bad', cause: 'wind' };
+    if (x.temp > w.goodMax) return { quality: 'fair', cause: 'warm' };
+    if (x.snow >= w.snowCmH) return { quality: 'fair', cause: 'snow' };
+    if (x.wind >= w.windFair) return { quality: 'fair', cause: 'wind' };
+    if (!aspectKnown && x.clear && x.temp > w.sunTempMin) return { quality: 'fair', cause: 'sun' };
+    if (x.temp < w.brittleMin) return { quality: 'fair', cause: 'cold' };
+    return { quality: 'good', cause: null };
 }
 
-function daylightSlots(data: Forecast, date: string, cfg: ScoringConfig): HourSlot[] {
-    const h = data.hourly;
-    return h.time.flatMap((time, i) => {
-        if (time.slice(0, 10) !== date) return [];
-        const hour = Number(time.slice(11, 13));
-        const flag = h.isDay?.[i];
-        const isDay = isNum(flag) ? flag > 0 : hour >= cfg.site.dayFrom && hour < cfg.site.dayTo;
-        if (!isDay) return [];
-        const temp = isNum(h.temp[i]) ? (h.temp[i] as number) : null;
-        const rain = h.rain?.[i];
-        return [
-            { hour, temp, quality: quality(temp, isNum(rain) ? rain : 0, cfg), past: time < data.nowIso.slice(0, 13) },
-        ];
-    });
+/** Most frequent cause among the slots (null if none). */
+function mainCause(slots: HourSlot[]): HourCause | null {
+    const count = new Map<HourCause, number>();
+    slots.forEach(s => s.cause && count.set(s.cause, (count.get(s.cause) ?? 0) + 1));
+    return [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 
-/** Longest run of upcoming hours whose quality is in `accept`. */
+/** Longest run of upcoming, consecutive hours whose quality is in `accept`. */
 function longestRun(slots: HourSlot[], accept: HourQuality[]): [number, number] | null {
     const usable = (s: HourSlot | undefined) => !!s && !s.past && accept.includes(s.quality);
     let best: [number, number] | null = null;
@@ -67,29 +98,64 @@ function longestRun(slots: HourSlot[], accept: HourQuality[]): [number, number] 
 }
 
 /**
- * Best hours to climb: daylight hours with the ice in its usual climbable range (just below 0 to ≈ −12 °C),
- * no rain. Uses the site-corrected temperatures, so a sunny south face loses its warm midday hours.
- * Shows tomorrow when today has too few daylight hours left.
+ * Best hours to climb on the data's "today" (shift `nowIso` to analyse another day): daylight hours with the
+ * ice in its usual climbable range (just below 0 to ≈ −12 °C), no rain, little wind or snow, no sun on ice
+ * close to 0 °C. Uses the site-corrected temperatures, so a sunny south face loses its warm midday hours.
  */
 export function bestWindow(data: Forecast, cfg: ScoringConfig = scoringConfig): BestWindow | null {
-    const today = todayOf(data);
-    let dayOffset: 0 | 1 = 0;
-    let hours = daylightSlots(data, today, cfg);
-    if (hours.filter(s => !s.past).length < cfg.window.minHoursLeft) {
-        dayOffset = 1;
-        hours = daylightSlots(data, addDays(today, 1), cfg);
-    }
+    const h = data.hourly;
+    const date = todayOf(data);
+    const nowHour = data.nowIso.slice(0, 13);
+    const aspectKnown = !!data.site && data.site.aspect !== 'none';
+    const val = (arr: (number | null)[] | undefined, i: number) => (isNum(arr?.[i]) ? (arr![i] as number) : 0);
+    const hours: HourSlot[] = h.time.flatMap((time, i) => {
+        if (time.slice(0, 10) !== date) return [];
+        const hour = Number(time.slice(11, 13));
+        const flag = h.isDay?.[i];
+        const isDay = isNum(flag) ? flag > 0 : hour >= cfg.site.dayFrom && hour < cfg.site.dayTo;
+        if (!isDay) return [];
+        const temp = isNum(h.temp[i]) ? (h.temp[i] as number) : null;
+        const cloud = h.cloud?.[i];
+        const weather: HourWeather = {
+            temp,
+            rain: val(h.rain, i),
+            snow: val(h.snowfall, i),
+            wind: Math.max(val(h.wind, i), val(h.gust, i)),
+            clear: isNum(cloud) && cloud <= cfg.window.sunCloudMax,
+            coolingRate: isNum(h.temp[i - 3]) && temp !== null ? ((h.temp[i - 3] as number) - temp) / 3 : 0,
+        };
+        return [{ hour, temp, ...rate(weather, aspectKnown, cfg), past: time < nowHour }];
+    });
     if (!hours.length) return null;
-    const date = dayOffset ? addDays(today, 1) : today;
 
-    for (const [accept, q] of [
-        [['good'], 'good'],
-        [['good', 'fair'], 'fair'],
-    ] as [HourQuality[], 'good' | 'fair'][]) {
-        const run = longestRun(hours, accept);
-        if (run && run[1] - run[0] >= cfg.window.minHours) {
-            return { date, dayOffset, hours, start: hours[run[0]].hour, end: hours[run[1] - 1].hour + 1, quality: q };
-        }
+    const result = (q: BestWindow['quality'], run: [number, number] | null, reason: WindowReason | null) => {
+        const temps = run
+            ? (hours
+                  .slice(run[0], run[1])
+                  .map(s => s.temp)
+                  .filter(isNum) as number[])
+            : [];
+        return {
+            date,
+            hours,
+            start: run ? hours[run[0]].hour : null,
+            end: run ? hours[run[1] - 1].hour + 1 : null,
+            quality: q,
+            reason,
+            minC: temps.length ? Math.min(...temps) : null,
+            maxC: temps.length ? Math.max(...temps) : null,
+        };
+    };
+
+    if (hours.every(s => s.past)) return result('none', null, 'over');
+
+    const good = longestRun(hours, ['good']);
+    if (good && good[1] - good[0] >= cfg.window.minHours) return result('good', good, null);
+
+    const fair = longestRun(hours, ['good', 'fair']);
+    if (fair && fair[1] - fair[0] >= cfg.window.minHours) {
+        return result('fair', fair, mainCause(hours.slice(fair[0], fair[1])));
     }
-    return { date, dayOffset, hours, start: null, end: null, quality: 'none' };
+    const upcoming = hours.filter(s => !s.past);
+    return result('none', null, mainCause(upcoming.filter(s => s.quality === 'bad')) ?? mainCause(upcoming));
 }

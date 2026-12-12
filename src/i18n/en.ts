@@ -4,7 +4,8 @@ export const en: Dict = {
     app: {
         locale: 'en-GB',
         title: 'Ice climbing conditions',
-        pickHint: 'Click on the map to choose a location.',
+        days: ['Today', 'Tomorrow'],
+        pickHint: 'Click the map, search a place or use your position ◎.',
         loading: 'Loading…',
         refresh: 'Refresh',
         noData: 'n/a',
@@ -74,8 +75,8 @@ export const en: Dict = {
         },
     },
     today: {
-        title: 'Today’s conditions',
-        none: 'No data for today.',
+        title: ['Today’s conditions', 'Tomorrow’s conditions'],
+        none: 'No data for this day.',
         info: 'Looks at the current day only. Base = share of hours below 0 °C. Penalties: 12 pts per °C of max above 0, 30 pts if the min stays > 0, 15 pts per mm of rain (max 60), 10/20 pts for 10/20 cm of snow, 8/15 pts for wind ≥ 30/50 km/h, 10 pts for sun (clear sky), 15/25 pts if max < −12/−18 °C.',
         factors: {
             cold: 'Hours below 0 °C: {v} %',
@@ -92,7 +93,7 @@ export const en: Dict = {
     bulletin: {
         title: 'Weather bulletin',
         info: 'Summary of the model data for today, the chosen past range and the coming days. The table gives snow and rain totals.',
-        today: 'Today:',
+        today: '{d}:',
         past: 'Last {n} days:',
         upcoming: 'Coming days:',
         range: '{min} to {max} °C',
@@ -119,7 +120,7 @@ export const en: Dict = {
         title: 'Likely ice type',
         note: 'Inferred from the weather (hypothesis): confirm on site.',
         cooling: {
-            drastic: 'Drastic fall of {v} °C in 24 h ({when}), down to {end} °C',
+            drastic: 'Drastic fall of {v} °C in {h} h ({when}), down to {end} °C',
             progressive: 'Progressive fall of {v} °C over {n} d ({when}), down to {end} °C',
             past: 'on {date}',
             future: 'forecast for {date}',
@@ -270,6 +271,13 @@ export const en: Dict = {
             'Purely meteorological (modelled) index: it does not measure ice thickness, cohesion or climbing safety, and replaces neither the avalanche bulletin nor your judgement on site.',
         credit: 'Inspired by the DeBruin flowchart and Lacrux’s advice (P. von Känel).',
     },
+    search: {
+        placeholder: 'Place or coordinates (45.98, 6.93)',
+        gps: 'My position',
+        none: 'No place found.',
+        error: 'Search unavailable.',
+        gpsError: 'Position unavailable (allow location access).',
+    },
     site: {
         altitude: 'Icefall altitude (m)',
         altitudeHint: 'data point {v} m',
@@ -289,10 +297,21 @@ export const en: Dict = {
     },
     window: {
         title: 'Best window',
-        info: 'Daylight hours when the corrected temperature (altitude, sun) stays between −0.5 and −12 °C with no rain: ice neither wet nor brittle. Green = ideal, orange = marginal, red = avoid.',
-        days: ['Today', 'Tomorrow'],
+        info: 'Ideal: −10 to +0.5 °C (corrected temperature), no rain; ice stable around 0 °C is ductile and favourable, it becomes brittle below −10 °C (Weiss et al. 2011, J. Glaciol.). Marginal: up to +3 °C (wet ice), below −10 °C, wind ≥ 30 km/h, snow ≥ 1 cm/h, or full sun on ice above −3 °C (direct sun melts the surface, Gauthier et al. 2013). Avoid: rain, above +3 °C, wind ≥ 50 km/h, and cooling of 2 °C/h or more (a cause of collapses in Weiss et al. 2011). Suggested window: longest run of ideal hours (2 h minimum), otherwise marginal ones. The icon gives the cause.',
         hour: '{h}:00',
-        quality: { good: 'ideal conditions', fair: 'marginal conditions', none: 'no good window' },
+        temps: '{min} to {max} °C',
+        quality: { good: 'Ideal conditions', fair: 'Marginal conditions', none: 'No good window' },
+        reason: {
+            cooling: 'rapid cooling: collapse risk',
+            rain: 'rain',
+            snow: 'snowfall',
+            wind: 'strong wind',
+            sun: 'sun on the ice',
+            warm: 'above 0 °C: wet ice',
+            cold: 'below −10 °C: brittle ice',
+            over: 'day over, see Tomorrow',
+        },
+        legend: { good: 'ideal', fair: 'marginal', bad: 'avoid' },
     },
     compare: {
         title: 'Model comparison',

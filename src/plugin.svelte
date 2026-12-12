@@ -11,7 +11,12 @@
     </div>
 
     <div class="topbar">
-        <div class="lang">
+        <div class="seg day">
+            {#each t.app.days as label, i}<button class:active={day === i} on:click={() => (day = i ? 1 : 0)}
+                    >{label}</button
+                >{/each}
+        </div>
+        <div class="seg">
             {#each LANGS as l}<button class:active={lang === l} on:click={() => setLang(l)}>{l.toUpperCase()}</button
                 >{/each}
         </div>
@@ -19,6 +24,9 @@
 
     <SettingsCard
         {t}
+        {lang}
+        on:pick={e => goTo(e.detail)}
+        on:gps={useGps}
         location={loc}
         elevation={raw?.elevation ?? null}
         {site}
@@ -39,6 +47,7 @@
         favorites={user.favorites}
         scores={favScores}
         activeId={activeFavId}
+        {day}
         canAdd={!!loc && !activeFavId}
         on:select={e => openFavorite(e.detail)}
         on:add={e => addFavorite(e.detail)}
@@ -49,14 +58,14 @@
     {#if error}<div class="status error">{error}</div>{/if}
 
     <!-- Cards stay in place while reloading (dimmed), so the panel keeps its scroll position. -->
-    {#if result && data && shown}
+    {#if result && baseResult && shown && dayShown}
         <div class="results" class:stale={loading}>
-            <ScoreCard {t} {result} />
+            <ScoreCard {t} {result} {day} />
             <CompareCard {t} status={compareStatus} result={modelAgreement} />
-            <TodayCard {t} {result} {best} />
-            <BulletinCard {t} bulletin={buildBulletin(shown)} report={buildReport(shown)} />
-            <ChartCard {t} data={shown} {result} bind:pastDays bind:forecastDays on:range={clampRange} />
-            <IceTypeCard {t} pattern={result.pattern} cooling={result.cooling} />
+            <TodayCard {t} {result} {day} />
+            <BulletinCard {t} bulletin={buildBulletin(dayShown)} report={buildReport(dayShown)} {day} {best} />
+            <IceTypeCard {t} pattern={result.pattern} cooling={result.cooling} {day} />
+            <ChartCard {t} data={shown} result={baseResult} bind:pastDays bind:forecastDays on:range={clampRange} />
             <AvalancheCard {t} avalanche={result.avalanche} />
             <AdviceCard {t} {result} />
             <ColorsCard {t} />
@@ -68,7 +77,7 @@
     import bcast from '@windy/broadcast';
     import { centerMap, map, markers } from '@windy/map';
     import { singleclick } from '@windy/singleclick';
-    import { getMyLatestPos } from '@windy/geolocation';
+    import { getGPSlocation, getMyLatestPos } from '@windy/geolocation';
     import { setUrl } from '@windy/location';
     import type { LatLon } from '@windy/interfaces';
     import { onDestroy, onMount } from 'svelte';
@@ -87,6 +96,7 @@
     import { windyBackend } from './storage/windy-backend';
     import type { Forecast, Site } from './types/weather';
     import { displayWindow } from './ui/display-window';
+    import { atDay } from './utils/series';
     import {
         DEFAULT_MODEL,
         WEATHER_MODELS,
@@ -118,6 +128,8 @@
     let lang: Lang = (localStorage.getItem(LANG_KEY) as Lang | null) ?? detectLang();
     let loc: LatLon | null = null;
     let site: Site = DEFAULT_SITE;
+    /** 0 = today, 1 = tomorrow: day analysed by the score, today, window, bulletin and ice type cards. */
+    let day: 0 | 1 = 0;
     let pastDays = 3;
     let forecastDays = 1;
     let model: WeatherModel = DEFAULT_MODEL;
@@ -151,19 +163,25 @@
 
     // ── Derived ──────────────────────────────────────────────────────────────
     $: t = dictionaries[lang];
+    /** Weather corrected to the icefall, seen from now. */
     $: data = raw ? applySite(raw, site) : null;
-    $: result = data ? scoreIce(data, cfg) : null;
-    $: best = data ? bestWindow(data, cfg) : null;
+    /** The same, analysed from the chosen day (today / tomorrow). */
+    $: dayData = data ? atDay(data, day) : null;
+    $: baseResult = data ? scoreIce(data, cfg) : null;
+    $: result = day && dayData ? scoreIce(dayData, cfg) : baseResult;
+    $: best = dayData ? bestWindow(dayData, cfg) : null;
+    /** Chart: real time line. Bulletin: from the chosen day. */
     $: shown = data ? displayWindow(data, pastDays, forecastDays) : null;
+    $: dayShown = dayData ? displayWindow(dayData, pastDays, forecastDays) : null;
     $: modelAgreement =
         result && data
             ? agreement([
                   { model: data.model, result },
-                  ...compareRaw.map(f => ({ model: f.model, result: scoreIce(applySite(f, site), cfg) })),
+                  ...compareRaw.map(f => ({ model: f.model, result: scoreIce(atDay(applySite(f, site), day), cfg) })),
               ])
             : null;
     $: layerMessage = describeLayer(layerStatus, layerResolutionKm, layerModel, t);
-    $: scoreFavorites(user.favorites, cfg);
+    $: scoreFavorites(user.favorites, cfg, day);
 
     // ── Helpers ──────────────────────────────────────────────────────────────
     function describeLayer(status: LayerStatus, km: number | null, used: string, d: typeof t): string {
@@ -276,14 +294,14 @@
 
     /** Scores of every favourite, two requests at a time (results are cached). */
     let scoringToken = 0;
-    async function scoreFavorites(favorites: Favorite[], config: typeof cfg) {
+    async function scoreFavorites(favorites: Favorite[], config: typeof cfg, offset: 0 | 1) {
         const token = ++scoringToken;
         const queue = [...favorites];
         const worker = async () => {
             for (let fav = queue.shift(); fav; fav = queue.shift()) {
                 try {
                     const f = await fetchWeather(fav.lat, fav.lon, { ...WINDOW, model: DEFAULT_MODEL });
-                    const r = scoreIce(applySite(f, fav.site), config);
+                    const r = scoreIce(atDay(applySite(f, fav.site), offset), config);
                     if (token === scoringToken)
                         favScores = { ...favScores, [fav.id]: { overall: r.overall, today: r.today.score } };
                 } catch {
@@ -306,6 +324,20 @@
     }
 
     const onClick = (p: LatLon) => setLocation(p);
+
+    /** From the place search (phones: the plugin covers the map). */
+    function goTo(p: LatLon) {
+        centerMap({ lat: p.lat, lon: p.lon, zoom: 11 });
+        setLocation(p);
+    }
+
+    async function useGps() {
+        try {
+            goTo(await getGPSlocation());
+        } catch {
+            error = t.search.gpsError;
+        }
+    }
 
     /** Called by Windy with the URL / context-menu location, or nothing when opened from the menu. */
     export const onopen = (params?: LatLon) => {
@@ -333,12 +365,19 @@
             opacity: 0.65;
         }
     }
+    /* Stays visible while scrolling, so the day can be switched from any card (useful on phones). */
     .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
         display: flex;
-        justify-content: flex-end;
-        margin: 6px 0;
+        justify-content: space-between;
+        padding: 6px 0;
+        margin: 0 0 4px;
+        background: rgba(34, 36, 40, 0.92);
+        backdrop-filter: blur(4px);
     }
-    .lang {
+    .seg {
         display: inline-flex;
         background: rgba(128, 128, 128, 0.2);
         border-radius: 999px;
@@ -358,6 +397,10 @@
                 opacity: 1;
                 font-weight: 600;
             }
+        }
+        &.day button {
+            padding: 6px 16px;
+            font-size: 14px;
         }
     }
     .results {

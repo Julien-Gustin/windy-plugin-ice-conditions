@@ -16,7 +16,7 @@
                         <span class="pill" style:background={scoreColor(s.overall)} title={t.score.title}
                             >{s.overall}</span
                         >
-                        <span class="pill today" title={t.today.title}>{s.today ?? '–'}</span>
+                        <span class="pill today" title={t.today.title[day]}>{s.today ?? '–'}</span>
                     {:else}
                         <span class="muted">…</span>
                     {/if}
@@ -53,6 +53,7 @@
     /** Overall / today score per favourite id (missing = loading). */
     export let scores: Record<string, { overall: number; today: number | null } | undefined>;
     export let activeId: string | null;
+    export let day: 0 | 1 = 0;
     /** A location is selected and is not a favourite yet. */
     export let canAdd: boolean;
 

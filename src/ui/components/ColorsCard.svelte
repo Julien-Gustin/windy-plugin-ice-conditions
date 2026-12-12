@@ -1,7 +1,7 @@
 <Card title={'🎨 ' + t.colors.title}>
     {#each t.colors.items as item}
         <div class="row">
-            <i style:background={item.dot} />
+            <span class="dot" style:background={item.dot} />
             <div><b>{item.name}</b><br /><span class="size-xs">{item.text}</span></div>
         </div>
     {/each}
@@ -21,7 +21,7 @@
         align-items: flex-start;
         margin: 8px 0;
     }
-    i {
+    .dot {
         flex: none;
         width: 18px;
         height: 18px;

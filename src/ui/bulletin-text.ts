@@ -20,7 +20,7 @@ function precipitation(t: Dict, rainMm: number, snowCm: number): string {
 
 const range = (t: Dict, min: number, max: number) => fill(t.bulletin.range, { min: num(t, min), max: num(t, max) });
 
-function today(t: Dict, d: TodaySummary): string {
+function today(t: Dict, d: TodaySummary, day: 0 | 1): string {
     const b = t.bulletin;
     const wind = Math.max(d.windMax, d.gustMax);
     const values = { v: num(t, wind), d: d.windDir === null ? '' : `, ${b.compass[compassIndex(d.windDir)]}` };
@@ -45,7 +45,7 @@ function today(t: Dict, d: TodaySummary): string {
         windText,
         precipitation(t, d.rainMm, d.snowCm),
     ];
-    return `${b.today} ${parts.filter(Boolean).join(', ')}.`;
+    return `${fill(b.today, { d: t.app.days[day] })} ${parts.filter(Boolean).join(', ')}.`;
 }
 
 function period(t: Dict, label: string, p: PeriodSummary): string {
@@ -55,9 +55,9 @@ function period(t: Dict, label: string, p: PeriodSummary): string {
 }
 
 /** The bulletin as up to three readable sentences: today, the chosen past range, the coming days. */
-export function bulletinLines(t: Dict, b: Bulletin): string[] {
+export function bulletinLines(t: Dict, b: Bulletin, day: 0 | 1 = 0): string[] {
     const lines: string[] = [];
-    if (b.today) lines.push(today(t, b.today));
+    if (b.today) lines.push(today(t, b.today, day));
     if (b.past) lines.push(period(t, fill(t.bulletin.past, { n: b.past.days }), b.past));
     if (b.upcoming) lines.push(period(t, t.bulletin.upcoming, b.upcoming));
     return lines;

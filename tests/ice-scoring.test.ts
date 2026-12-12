@@ -320,9 +320,23 @@ describe('cooling detection (hourly, Petzl curves)', () => {
         }
     });
 
+    it('detects a rapid night cooling (Weiss et al. 2011: +6 → −9 °C in one night)', () => {
+        const night = (h: number) => (h < 18 ? 6 : h < 26 ? 6 - (15 * (h - 18)) / 8 : -9); // 15 °C in 8 h, then cold
+        const r = scoreIce(curve(night, 7));
+        expect(r.cooling!.kind).toBe('drastic');
+        expect(r.cooling!.hours).toBeLessThanOrEqual(6);
+        expect(r.pattern).toBe('sudden-cooling');
+    });
+
+    it('does not take a normal day/night cycle for a drastic cooling', () => {
+        // −9 … −1 °C every day: 8 °C swings, cooling of ~1 °C/h in the evening
+        expect(scoreIce(make(rep(-5, 4, 10), 6)).cooling?.kind).not.toBe('drastic');
+    });
+
     it('reports the size of the fall and whether it is forecast', () => {
         const past = scoreIce(curve(drastic, 7)).cooling!;
-        expect(past.dropC).toBeGreaterThan(15);
+        expect(past.dropC).toBeGreaterThanOrEqual(10);
+        expect(past.hours).toBeLessThanOrEqual(6); // the hourly (rapid) criterion fires first
         expect(past.future).toBe(false);
         const ahead = scoreIce(curve(drastic, 4)).cooling!;
         expect(ahead.kind).toBe('drastic');

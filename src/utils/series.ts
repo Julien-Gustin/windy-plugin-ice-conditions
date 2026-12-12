@@ -34,6 +34,10 @@ export function nowIndex(data: Forecast): number {
 /** Local date (YYYY-MM-DD) of "now" at the location. */
 export const todayOf = (data: Forecast): string => data.nowIso.slice(0, 10);
 
+/** The same data analysed from another day: offset 1 = from tomorrow 00:00 (0 returns the data unchanged). */
+export const atDay = (data: Forecast, offset: number): Forecast =>
+    offset ? { ...data, nowIso: `${addDays(todayOf(data), offset)}T00:00` } : data;
+
 /** 8-point compass sector (0 = N, 1 = NE … 7 = NW) of a direction in degrees. */
 export const compassIndex = (deg: number): number => Math.round((((deg % 360) + 360) % 360) / 45) % 8;
 

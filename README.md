@@ -8,12 +8,13 @@ A [Windy](https://www.windy.com) plugin that estimates **meteorological ice-clim
 
 | Card | Content |
 |---|---|
-| Settings | Clicked location, icefall altitude and aspect, weather model (auto = finest model covering the spot), map layer toggle |
+| Settings | Place search, coordinates or GPS (needed on phones, where the plugin covers the map), clicked location, icefall altitude and aspect, weather model (auto = finest model covering the spot), map layer toggle |
 | Favourite icefalls | Saved icefalls with their overall and today scores, synced with the Windy account |
 | Ice potential | Score 0–100 with formation, preservation and thaw-risk sub-scores. Each ⓘ shows the formula with the location's own numbers |
 | Model comparison | Same score with 2 other models; the spread gives the reliability |
-| Today's conditions | Score of the current day only, point by point, and the best climbing window (hour strip) |
-| Weather bulletin | Sentences for today, the past range and the coming days, plus snow, rain, wind and snow-depth totals |
+| Today / tomorrow | Switch at the top: score, day conditions, bulletin, best window and ice type for today or tomorrow |
+| Today's conditions | Score of the chosen day only, point by point |
+| Weather bulletin | Best window (hour strip with the cause of each bad hour), sentences for the day, the past range and the coming days, snow, rain, wind (with direction) and snow-depth totals |
 | Likely ice type | 14 types (sorbet, detached, rain-washed, freeze/thaw, fragile after a drastic cooling, brittle, recovering, snow-covered, no ice, …) with their typical temperature curve |
 | Temperature chart | Displayed range (past / forecast days), hourly history and forecast, 0 °C line, FDD indicators |
 | Avalanche indicator | 1–4 from model snow, wind and rain-on-snow, with a link to the official bulletin |
@@ -79,7 +80,9 @@ Scores are always computed on fixed analysis windows: 30 days of daily means for
 
 **Icefall correction.** The data point's temperature is moved to the icefall's altitude with the standard lapse rate (−0.65 °C per 100 m); rain and snow are re-split when that crosses 0 °C. On E, S and W faces, sunny daylight hours (east: morning, west: afternoon, south: midday) get +2 to +3 °C × (1 − cloud cover) to mimic the sun warming the ice. With a known aspect, today's generic sun penalty is dropped.
 
-**Best window.** Daylight hours of today (tomorrow after dark) are good between −0.5 and −12.2 °C without rain, marginal up to +1 °C or below −12.2 °C, bad otherwise. The longest run of good hours (at least 2) is suggested, else the longest marginal run.
+**Best window.** Hour by hour, on the chosen day (today or tomorrow), on site-corrected temperatures. Ice stable around 0 °C is ductile and favourable, and it becomes brittle below −10 °C ([Weiss et al. 2011, J. Glaciol. 57(203)](https://www.cambridge.org/core/product/BA97B8E2B265C97A5EE9531506CE4F58/core-reader)); direct sun melts the surface ([Gauthier et al. 2013](https://www.cambridge.org/core/journals/journal-of-glaciology/article/ice-cascade-growth-and-decay-a-thermodynamic-approach/271F447D2A799666FAE9A272ECC3D58F)). Ideal: −10 to +0.5 °C, no rain. Marginal: up to +3 °C, below −10 °C, wind ≥ 30 km/h, snow ≥ 1 cm/h, full sun on ice above −3 °C. Avoid: rain, above +3 °C, wind ≥ 50 km/h, cooling ≥ 2 °C/h. The longest run of ideal hours (≥ 2 h) is suggested, else of marginal hours. Wind, snow and sun limits are practical, not from a study.
+
+**Cooling.** Weiss et al. 2011 link icefall collapses to low temperatures (< −10 °C) and to dramatic air cooling of "several °C per hour over several hours" (e.g. +6 → −9 °C in one night). Drastic: ≥ 10 °C within 6 h, or a 10 °C fall of the 24 h mean within a day, with no thaw afterwards. Progressive: ≥ 8 °C over 2–6 days into ≤ −8 °C.
 
 **Model comparison.** The location is scored again with ECMWF IFS, NOAA GFS or DWD ICON. Spread ≤ 10 pts: high reliability, ≤ 25: medium, above: low.
 

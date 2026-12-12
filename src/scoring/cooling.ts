@@ -4,19 +4,19 @@ import { addDays, nowIndex, todayOf } from '../utils/series';
 
 /**
  * A cooling that weakens the ice through thermal contraction:
- * - drastic: the 24 h mean temperature falls by ≥ `drop24` within a day, then stays cold
- *   (contraction stresses, cracks; free-standing columns shorten and can collapse);
+ * - drastic: the air cools by ≥ 10 °C within 6 h, or the 24 h mean falls by ≥ 10 °C within a day, and it
+ *   stays cold (contraction stresses, cracks; free-standing columns shorten and can collapse);
  * - progressive: a steady decline over several days into intense cold (less critical, ice still brittle).
  */
 export interface CoolingEvent {
     kind: 'drastic' | 'progressive';
-    /** Fall of the 24 h mean temperature (°C). */
+    /** Size of the fall (°C). */
     dropC: number;
     /** Duration of the fall (hours). */
     hours: number;
     /** Date (YYYY-MM-DD) when the fall ends. */
     date: string;
-    /** 24 h mean temperature reached (°C). */
+    /** Temperature reached (°C): hourly for a rapid fall, 24 h mean otherwise. */
     endC: number;
     /** The fall is forecast (after now). */
     future: boolean;
@@ -55,7 +55,27 @@ export function detectCooling(data: Forecast, cfg: ScoringConfig = scoringConfig
         future: i > now,
     });
 
-    // Drastic: largest fall of the 24 h mean over 24 h, the cold then lasting to the end of the window
+    const coldAfter = (i: number, max: number) => r.every((v, k) => k < i || !inWindow(k) || !isNum(v) || v <= max);
+
+    // Drastic (1): rapid air cooling, hour by hour — Weiss et al. 2011 saw collapses after "several °C per hour
+    // over several hours" (e.g. +6 → −9 °C in one night). Largest fall within `rapidHours`, then no thaw.
+    let rapid: { i: number; drop: number; hours: number } | null = null;
+    for (let i = 1; i < h.time.length; i++) {
+        const end = h.temp[i];
+        if (!inWindow(i) || !isNum(end) || end > c.rapidEndMax) continue;
+        for (let k = 1; k <= c.rapidHours && i - k >= 0; k++) {
+            const start = h.temp[i - k];
+            if (isNum(start) && start - end >= c.rapidDropC && (!rapid || start - end > rapid.drop)) {
+                rapid = { i, drop: start - end, hours: k };
+            }
+        }
+    }
+    // "No thaw afterwards" is judged on the 24 h means that no longer include the warm hours before the fall.
+    if (rapid && coldAfter(rapid.i + 24, 0)) {
+        return { ...at(rapid.i, rapid.drop, rapid.hours, 'drastic'), endC: h.temp[rapid.i] as number };
+    }
+
+    // Drastic (2): largest fall of the 24 h mean over 24 h, the cold then lasting to the end of the window
     let best: { i: number; drop: number } | null = null;
     for (let i = 24; i < h.time.length; i++) {
         const a = r[i - 24];
@@ -64,8 +84,7 @@ export function detectCooling(data: Forecast, cfg: ScoringConfig = scoringConfig
         if (a - b >= c.drop24 && (!best || a - b > best.drop)) best = { i, drop: a - b };
     }
     if (best) {
-        const after = r.slice(best.i).filter((v, k) => isNum(v) && inWindow(best!.i + k)) as number[];
-        if (after.every(v => v <= c.drasticAfterMax)) return at(best.i, best.drop, 24, 'drastic');
+        if (coldAfter(best.i, c.drasticAfterMax)) return at(best.i, best.drop, 24, 'drastic');
     }
 
     // Progressive: from the warmest 24 h mean of the last days to now (or to the end of the forecast)

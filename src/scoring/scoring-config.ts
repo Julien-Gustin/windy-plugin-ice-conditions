@@ -56,6 +56,13 @@ export const scoringConfig = {
      * collapse). Progressive: ≥ 8 °C lost over 2 to 6 days, ending in intense cold (brittle ice).
      */
     cooling: {
+        /**
+         * Rapid air cooling (Weiss et al. 2011: "several °C h−1 over several hours"): ≥ rapidDropC within
+         * rapidHours (≥ 1.7 °C/h, faster than a usual evening cooling), ending ≤ rapidEndMax.
+         */
+        rapidDropC: 10,
+        rapidHours: 6,
+        rapidEndMax: -5,
         drop24: 10,
         drasticAfterMax: -6,
         progressiveMinDrop: 8,
@@ -85,7 +92,8 @@ export const scoringConfig = {
         shockCap: 40,
         brittlePenalty: 10,
         progressivePenalty: 8,
-        sorbetCap: 55,
+        /** Stable around 0 °C: ductile ice, favourable (Weiss et al. 2011; Petzl/LGGE study) but close to thawing. */
+        sorbetCap: 75,
         noIceCap: 5,
     },
 
@@ -161,16 +169,31 @@ export const scoringConfig = {
     },
 
     /** Best climbing window of the day (hourly, on corrected temperatures). */
+    /**
+     * Best climbing window, hour by hour (on corrected temperatures).
+     * Weiss et al. 2011 (J. Glaciol. 57(203), "Waterfall ice: mechanical stability of vertical structures"):
+     * ice around 0 °C is ductile and soft (favourable when stable), below −10 °C tensile stresses make it
+     * brittle, and a dramatic cooling of several °C per hour over several hours can trigger a collapse.
+     * Gauthier et al. 2013: direct sun melts the ice surface. Wind, rain and snowfall limits are practical.
+     */
     window: {
-        /** Good: between brittleMin and goodMax, no rain. Fair: up to fairMax or colder than brittleMin. */
-        goodMax: -0.5,
-        fairMax: 1,
-        brittleMin: -12.2,
+        /** Good: brittleMin … goodMax. Fair: goodMax … fairMax (wet, soft) or colder than brittleMin. Bad: above fairMax. */
+        goodMax: 0.5,
+        fairMax: 3,
+        brittleMin: -10,
         rainMm: 0.2,
+        /** Cooling at least this fast (°C/h, averaged over 3 h) is an hour to avoid. */
+        coolingRateCH: 2,
+        /** Snowfall (cm/h) that makes an hour marginal. */
+        snowCmH: 1,
+        /** Wind or gusts (km/h): marginal from windFair, to avoid from windBad (same as today's score). */
+        windFair: 30,
+        windBad: 50,
+        /** Direct sun (clear sky) on ice warmer than sunTempMin makes an hour marginal, when the aspect is unknown. */
+        sunCloudMax: 30,
+        sunTempMin: -3,
         /** Minimum length (h) of a window worth suggesting. */
         minHours: 2,
-        /** Today needs this many daylight hours left, otherwise tomorrow is shown. */
-        minHoursLeft: 2,
     },
 
     /** Agreement between weather models: spread of the overall score (pts) → reliability. */
@@ -194,7 +217,8 @@ export function requestWindow(
 ) {
     return {
         pastDays: Math.max(displayPastDays, cfg.analysis.historyDays),
-        forecastDays: Math.max(displayForecastDays, cfg.analysis.forecastDays),
+        // +1: the same analysis must also be possible from tomorrow (today / tomorrow switch)
+        forecastDays: Math.max(displayForecastDays, cfg.analysis.forecastDays) + 1,
         seasonDays: cfg.formation.windowDays,
     };
 }

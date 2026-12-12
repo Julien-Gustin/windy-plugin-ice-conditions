@@ -4,7 +4,8 @@ export const fr: Dict = {
     app: {
         locale: 'fr-FR',
         title: 'Conditions cascade de glace',
-        pickHint: 'Cliquez sur la carte pour choisir un emplacement.',
+        days: ['Aujourd’hui', 'Demain'],
+        pickHint: 'Cliquez sur la carte, cherchez un lieu ou utilisez votre position ◎.',
         loading: 'Chargement…',
         refresh: 'Actualiser',
         noData: 'n/d',
@@ -75,8 +76,8 @@ export const fr: Dict = {
         },
     },
     today: {
-        title: 'Conditions du jour',
-        none: 'Pas de données pour aujourd’hui.',
+        title: ['Conditions du jour', 'Conditions de demain'],
+        none: 'Pas de données pour ce jour.',
         info: 'Ne regarde que la journée en cours. Base = part des heures sous 0 °C. On retire : 12 pts par °C de maximum > 0, 30 pts si le minimum reste > 0, 15 pts par mm de pluie (max 60), 10/20 pts pour 10/20 cm de neige, 8/15 pts pour un vent ≥ 30/50 km/h, 10 pts de soleil (ciel dégagé), 15/25 pts si maximum < −12/−18 °C.',
         factors: {
             cold: 'Heures sous 0 °C : {v} %',
@@ -93,7 +94,7 @@ export const fr: Dict = {
     bulletin: {
         title: 'Bulletin météo',
         info: 'Résumé des données du modèle pour aujourd’hui, la période passée et les jours à venir choisis. Le tableau donne les cumuls de neige et de pluie.',
-        today: 'Aujourd’hui :',
+        today: '{d} :',
         past: '{n} derniers jours :',
         upcoming: 'Jours à venir :',
         range: 'de {min} à {max} °C',
@@ -120,7 +121,7 @@ export const fr: Dict = {
         title: 'Type de glace probable',
         note: 'Déduit de la météo (hypothèse) : à confirmer sur place.',
         cooling: {
-            drastic: 'Chute brutale de {v} °C en 24 h ({when}), jusqu’à {end} °C',
+            drastic: 'Chute brutale de {v} °C en {h} h ({when}), jusqu’à {end} °C',
             progressive: 'Baisse progressive de {v} °C en {n} j ({when}), jusqu’à {end} °C',
             past: 'le {date}',
             future: 'prévue le {date}',
@@ -271,6 +272,13 @@ export const fr: Dict = {
             'Indice purement météorologique (modèle) : il ne mesure ni l’épaisseur, ni la cohésion, ni la sécurité de la glace, et ne remplace ni le bulletin d’avalanche ni votre jugement sur place.',
         credit: 'Inspiré de l’organigramme DeBruin et des conseils de Lacrux (P. von Känel).',
     },
+    search: {
+        placeholder: 'Lieu ou coordonnées (45.98, 6.93)',
+        gps: 'Ma position',
+        none: 'Aucun lieu trouvé.',
+        error: 'Recherche indisponible.',
+        gpsError: 'Position indisponible (autorisez la localisation).',
+    },
     site: {
         altitude: 'Altitude cascade (m)',
         altitudeHint: 'point météo {v} m',
@@ -290,10 +298,21 @@ export const fr: Dict = {
     },
     window: {
         title: 'Meilleur créneau',
-        info: 'Heures de jour où la température corrigée (altitude, soleil) reste entre −0,5 et −12 °C sans pluie : glace ni détrempée ni cassante. Vert = idéal, orange = limite, rouge = à éviter.',
-        days: ['Aujourd’hui', 'Demain'],
+        info: 'Idéal : de −10 à +0,5 °C (température corrigée), sans pluie ; une glace stable autour de 0 °C est ductile et favorable, elle devient cassante sous −10 °C (Weiss et al. 2011, J. Glaciol.). Limite : jusqu’à +3 °C (glace mouillée), sous −10 °C, vent ≥ 30 km/h, neige ≥ 1 cm/h, ou plein soleil sur une glace au-dessus de −3 °C (le soleil direct fait fondre la surface, Gauthier et al. 2013). À éviter : pluie, plus de +3 °C, vent ≥ 50 km/h, et refroidissement de 2 °C/h ou plus (cause d’effondrements selon Weiss et al. 2011). Créneau proposé : plus longue suite d’heures idéales (2 h minimum), sinon limites. L’icône donne la cause.',
         hour: '{h} h',
-        quality: { good: 'conditions idéales', fair: 'conditions limites', none: 'aucun créneau favorable' },
+        temps: 'de {min} à {max} °C',
+        quality: { good: 'Conditions idéales', fair: 'Conditions limites', none: 'Aucun créneau favorable' },
+        reason: {
+            cooling: 'refroidissement rapide : risque d’effondrement',
+            rain: 'pluie',
+            snow: 'chutes de neige',
+            wind: 'vent fort',
+            sun: 'soleil sur la glace',
+            warm: 'au-dessus de 0 °C : glace mouillée',
+            cold: 'sous −10 °C : glace cassante',
+            over: 'journée terminée, voir Demain',
+        },
+        legend: { good: 'idéal', fair: 'limite', bad: 'à éviter' },
     },
     compare: {
         title: 'Comparaison des modèles',

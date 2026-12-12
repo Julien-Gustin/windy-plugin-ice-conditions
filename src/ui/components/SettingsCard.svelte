@@ -1,4 +1,5 @@
 <Card>
+    <LocationSearch {t} {lang} on:pick on:gps />
     {#if location}
         <div class="loc">
             <span class="pin">📍</span>
@@ -60,9 +61,9 @@
     {#if layerOn}
         <div class="size-xs muted">{layerMessage}</div>
         <div class="legend">
-            <i style="background:#e53935" /><i style="background:#fb8c00" /><i style="background:#fdd835" /><i
-                style="background:#43a047"
-            />
+            <span style="background:#e53935" /><span style="background:#fb8c00" /><span
+                style="background:#fdd835"
+            /><span style="background:#43a047" />
         </div>
     {/if}
 </Card>
@@ -70,12 +71,14 @@
 <script lang="ts">
     import { createEventDispatcher } from 'svelte';
     import Card from './Card.svelte';
+    import LocationSearch from './LocationSearch.svelte';
     import type { LatLon } from '@windy/interfaces';
     import { fill, num, type Dict } from '../../i18n';
     import { ASPECTS } from '../../site/site';
     import type { Aspect, Site, SiteCorrection } from '../../types/weather';
 
     export let t: Dict;
+    export let lang: string;
     export let location: LatLon | null;
     export let elevation: number | null = null;
     export let models: readonly string[];
@@ -206,7 +209,7 @@
         border-radius: 3px;
         overflow: hidden;
         margin-top: 4px;
-        i {
+        span {
             flex: 1;
         }
     }

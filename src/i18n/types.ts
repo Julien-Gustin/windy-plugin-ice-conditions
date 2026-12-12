@@ -14,6 +14,8 @@ export interface Dict {
         /** BCP 47 locale used to format numbers. */
         locale: string;
         title: string;
+        /** Labels of the today / tomorrow switch. */
+        days: [string, string];
         pickHint: string;
         loading: string;
         refresh: string;
@@ -59,11 +61,11 @@ export interface Dict {
             thawFloor: string;
         };
     };
-    today: { title: string; none: string; info: string; factors: Record<TodayKey, string> };
+    today: { title: [string, string]; none: string; info: string; factors: Record<TodayKey, string> };
     bulletin: {
         title: string;
         info: string;
-        today: string;
+        today: string; // {d} = day label
         past: string; // {n}
         upcoming: string;
         range: string; // {min} {max}
@@ -83,7 +85,7 @@ export interface Dict {
         title: string;
         note: string;
         /** Evidence line: {v} fall °C, {n} days, {end} °C reached, {when} = past/future. */
-        cooling: { drastic: string; progressive: string; past: string; future: string };
+        cooling: { drastic: string; progressive: string; past: string; future: string }; // drastic: {h} hours
         types: Record<Pattern, { icon: string; name: string; desc: string }>;
     };
     avalanche: {
@@ -119,6 +121,7 @@ export interface Dict {
         disclaimer: string;
         credit: string;
     };
+    search: { placeholder: string; gps: string; none: string; error: string; gpsError: string };
     site: {
         altitude: string;
         /** {v} = elevation of the data point */
@@ -141,9 +144,11 @@ export interface Dict {
     window: {
         title: string;
         info: string;
-        days: [string, string];
         hour: string; // {h}
+        temps: string; // {min} {max}
         quality: Record<'good' | 'fair' | 'none', string>;
+        reason: Record<'cooling' | 'rain' | 'snow' | 'wind' | 'sun' | 'warm' | 'cold' | 'over', string>;
+        legend: Record<'good' | 'fair' | 'bad', string>;
     };
     compare: {
         title: string;

@@ -1,4 +1,4 @@
-<Card title={t.score.title} info={overallInfo}>
+<Card title={`${t.score.title} · ${t.app.days[day]}`} info={overallInfo}>
     <div class="row">
         <svg viewBox="0 0 100 100" class="ring">
             <circle cx="50" cy="50" r="42" class="bg" />
@@ -53,6 +53,7 @@
 
     export let t: Dict;
     export let result: ScoreResult;
+    export let day: 0 | 1 = 0;
 
     const CIRCUMFERENCE = 2 * Math.PI * 42;
     type Key = 'formation' | 'preservation' | 'thaw';

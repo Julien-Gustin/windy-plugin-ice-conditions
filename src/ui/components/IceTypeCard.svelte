@@ -1,4 +1,4 @@
-<Card title={t.iceType.title}>
+<Card title={`${t.iceType.title} · ${t.app.days[day]}`}>
     <div class="row">
         <svg viewBox="0 0 90 44" class="mini">
             <line x1="0" x2="90" y1="22" y2="22" class="zero" />
@@ -14,6 +14,7 @@
             {cooling.kind === 'drastic' ? '💥' : '📉'}
             {fill(t.iceType.cooling[cooling.kind], {
                 v: num(t, cooling.dropC),
+                h: cooling.hours,
                 n: Math.max(1, Math.round(cooling.hours / 24)),
                 end: num(t, cooling.endC),
                 when: fill(cooling.future ? t.iceType.cooling.future : t.iceType.cooling.past, {
@@ -34,6 +35,7 @@
 
     export let t: Dict;
     export let pattern: Pattern;
+    export let day: 0 | 1 = 0;
     export let cooling: CoolingEvent | null = null;
 
     const formatDate = (date: string) =>

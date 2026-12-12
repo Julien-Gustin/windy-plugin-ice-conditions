@@ -12,7 +12,7 @@
             {day}
             {loading}
             expanded={sheetOpen}
-            on:day={e => (day = e.detail)}
+            on:day={e => pickDay(e.detail)}
             on:toggle={() => (sheetOpen = !sheetOpen)}
         />
     {:else}
@@ -30,7 +30,7 @@
     <div class:sheet-body={isMobile} bind:this={body}>
         <div class="topbar">
             {#if !isMobile}<div class="seg day">
-                    {#each t.app.days as label, i}<button class:active={day === i} on:click={() => (day = i ? 1 : 0)}
+                    {#each t.app.days as label, i}<button class:active={day === i} on:click={() => pickDay(i ? 1 : 0)}
                             >{label}</button
                         >{/each}
                 </div>{:else}<span />{/if}
@@ -152,6 +152,12 @@
     let site: Site = DEFAULT_SITE;
     /** 0 = today, 1 = tomorrow: day analysed by the score, conditions, window and ice type cards. */
     let day: 0 | 1 = 0;
+    /** Once the user picks a day it is kept; until then the evening opens on tomorrow. */
+    let dayPicked = false;
+    function pickDay(d: 0 | 1) {
+        day = d;
+        dayPicked = true;
+    }
     let pastDays = 3;
     let forecastDays = 1;
     let model: WeatherModel = DEFAULT_MODEL;
@@ -255,6 +261,7 @@
             if (at !== loc) return; // another location was picked meanwhile
             raw = forecast;
             loaded = window;
+            if (!dayPicked) day = bestWindow(applySite(forecast, site), cfg)?.reason === 'over' ? 1 : 0;
             if (!rangeOnly) void compare(at, forecast.model);
         } catch (e) {
             raw = null;

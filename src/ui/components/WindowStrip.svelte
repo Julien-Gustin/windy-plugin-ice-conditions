@@ -3,7 +3,8 @@
         <b>{t.window.title}</b>
         <button class="info-btn" aria-label="info" on:click={() => (info = !info)}>ⓘ</button>
         <span class="when {w.quality}">
-            {#if w.start !== null && w.end !== null}{hour(w.start)} – {hour(w.end)}{:else}{t.window.quality.none}{/if}
+            {#if w.start !== null && w.end !== null}{fill(t.window.best, { s: hour(w.start), e: hour(w.end) })}{:else}{t
+                    .window.quality.none}{/if}
         </span>
     </div>
     {#if info}<p class="infobox">{t.window.info}</p>{/if}
@@ -53,9 +54,10 @@
     @bad: #e53935;
 
     .window {
-        margin-top: 12px;
-        padding-top: 10px;
+        margin: 10px 0;
+        padding: 8px 0;
         border-top: 1px solid rgba(128, 128, 128, 0.18);
+        border-bottom: 1px solid rgba(128, 128, 128, 0.18);
         font-size: 12px;
     }
     .head {
@@ -102,7 +104,7 @@
             opacity: 1;
         }
         &.past {
-            opacity: 0.3;
+            opacity: 0.4;
         }
         &.picked .sq {
             box-shadow: 0 0 0 2px #fff;

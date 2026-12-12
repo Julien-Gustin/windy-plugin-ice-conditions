@@ -17,6 +17,7 @@
                 </div>
             </div>
         </div>
+        {#if best}<WindowStrip {t} w={best} />{/if}
         <ul>
             {#each result.today.factors as factor}
                 <li>
@@ -27,7 +28,6 @@
             {/each}
         </ul>
     {/if}
-    {#if best}<WindowStrip {t} w={best} />{/if}
 </Card>
 
 <script lang="ts">

@@ -131,6 +131,7 @@ export interface Dict {
     };
     window: {
         title: string;
+        best: string; // {s} {e}
         info: string;
         hour: string; // {h}
         temps: string; // {min} {max}

@@ -102,7 +102,7 @@ All thresholds are in `src/scoring/scoring-config.ts`.
 4. On windy.com, open the plugin menu, choose to install a plugin from a URL, and paste it.
 5. For updates, raise `version` in both `package.json` and `pluginConfig.ts` and run the action again.
 
-Without GitHub: put `export WINDY_API_KEY=...` in `.secret-api-key.sh` (git-ignored) and run `npm run publish:windy`. It runs the same checks, then uploads.
+Without GitHub: put `export WINDY_API_KEY=...` in `.secret-api-key.sh` (git-ignored) and run `npm run publish:windy`. It raises the patch version (1.0.1 → 1.0.2) in `package.json` and `pluginConfig.ts`, runs the same checks, uploads, commits the version and prints the new install URL. `DRY_RUN=1 npm run publish:windy` does everything but the upload.
 
 To make it public later: set `private: false`, replace `src/screenshot.jpg`, publish, and announce it on the [Windy community forum](https://community.windy.com/topic/31066/list-of-finished-windy-plugins-v42). See <https://docs.windy-plugins.com/getting-started/publishing-plugin.html>.
 

@@ -1,6 +1,6 @@
 {
     "name": "windy-plugin-ice-conditions",
-    "version": "1.0.10",
+    "version": "1.0.11",
     "description": "Windy plugin: meteorological ice-climbing conditions (ice potential score, ice type, avalanche indicator, weather bulletin) from Open-Meteo data.",
     "main": "dist/plugin.min.js",
     "type": "module",

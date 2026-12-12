@@ -14,7 +14,8 @@ export const fr: Dict = {
     },
     errors: {
         network: 'Service météo injoignable (3 essais). Vérifiez votre connexion et réessayez.',
-        rate: 'Limite de requêtes atteinte. Patientez une minute puis réessayez (la couche carte consomme beaucoup).',
+        rate: 'Limite de requêtes Open-Meteo atteinte (service gratuit, partagé).',
+        retry: 'Nouvel essai automatique dans {s} s…',
         coords: 'Coordonnées invalides.',
         data: 'Données météo indisponibles ou incomplètes.',
     },

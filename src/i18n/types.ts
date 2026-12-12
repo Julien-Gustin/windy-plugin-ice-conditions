@@ -22,7 +22,7 @@ export interface Dict {
         levels: Levels;
         source: string;
     };
-    errors: { network: string; rate: string; coords: string; data: string };
+    errors: { network: string; rate: string; retry: string; coords: string; data: string };
     settings: {
         pastDays: string;
         forecastDays: string;

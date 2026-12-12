@@ -3,7 +3,7 @@
  * All network access of the plugin goes through this module, so the provider can be replaced.
  */
 import type { Forecast } from '../types/weather';
-import { TtlCache } from '../utils/cache';
+import { PersistentTtlCache, TtlCache } from '../utils/cache';
 
 const URL_BASE = 'https://api.open-meteo.com/v1/forecast';
 const HOURLY =
@@ -49,8 +49,11 @@ export interface FetchOptions {
     seasonDays?: number;
 }
 
+/** Map-layer points: memory only (many, small). */
 const cache = new TtlCache<Forecast>(30 * 60 * 1000);
-const modelCache = new TtlCache<string>(6 * 60 * 60 * 1000);
+/** Chosen locations (and their comparison models): also kept on the device, to spare the API's rate limit. */
+const fullCache = new PersistentTtlCache<Forecast>(30 * 60 * 1000, 'ice-wx:', 12);
+const modelCache = new PersistentTtlCache<string>(6 * 60 * 60 * 1000, 'ice-model:', 50);
 
 /** Pauses (ms) before each retry on network errors, HTTP 429 and 5xx. */
 let retryDelays = [700, 2000];
@@ -61,6 +64,7 @@ const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export const clearWeatherCache = (): void => {
     cache.clear();
+    fullCache.clear();
     modelCache.clear();
 };
 
@@ -206,11 +210,11 @@ export async function fetchWeather(
     if (o.model === 'auto') o.model = await resolveModel(lat, lon, fetchImpl);
     const p = { lat, lon };
     const key = cacheKey(p, o, false);
-    const hit = cache.get(key);
+    const hit = fullCache.get(key);
     if (hit) return hit;
     const [forecast] = await fetchBatch([p], o, false, fetchImpl);
     if (!forecast) throw new WeatherError('Unexpected response format', 'bad-data');
-    cache.set(key, forecast);
+    fullCache.set(key, forecast);
     return forecast;
 }
 

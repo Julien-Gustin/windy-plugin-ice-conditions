@@ -14,7 +14,8 @@ export const en: Dict = {
     },
     errors: {
         network: 'Weather service unreachable (3 tries). Check your connection and try again.',
-        rate: 'Request limit reached. Wait a minute and retry (the map layer uses a lot).',
+        rate: 'Open-Meteo request limit reached (free, shared service).',
+        retry: 'Retrying automatically in {s} s…',
         coords: 'Invalid coordinates.',
         data: 'Weather data unavailable or incomplete.',
     },

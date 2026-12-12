@@ -81,7 +81,9 @@
         />
 
         {#if loading && !result}<div class="status">{t.app.loading}</div>{/if}
-        {#if error}<div class="status error">{error}</div>{/if}
+        {#if error}<div class="status error">
+                {error}{#if retryIn > 0}<br /><small>{fill(t.errors.retry, { s: retryIn })}</small>{/if}
+            </div>{/if}
 
         <!-- Cards stay in place while reloading (dimmed), so the panel keeps its scroll position. -->
         {#if result && baseResult && shown && dayShown}
@@ -282,6 +284,9 @@
         if (!loc) return;
         const at = loc;
         const window = requestWindow(pastDays, forecastDays);
+        if (retryTimer) clearInterval(retryTimer);
+        retryTimer = null;
+        retryIn = 0;
         loading = true;
         error = '';
         try {
@@ -295,9 +300,25 @@
         } catch (e) {
             raw = null;
             error = errorMessage(e);
+            if (e instanceof WeatherError && e.code === 'rate-limit') retryLater();
         } finally {
             loading = false;
         }
+    }
+
+    /** Open-Meteo rate limit: try again by itself after a minute, with a countdown instead of a dead end. */
+    let retryIn = 0;
+    let retryTimer: ReturnType<typeof setInterval> | null = null;
+    function retryLater() {
+        if (retryTimer) clearInterval(retryTimer);
+        retryIn = 60;
+        retryTimer = setInterval(() => {
+            retryIn -= 1;
+            if (retryIn > 0) return;
+            clearInterval(retryTimer!);
+            retryTimer = null;
+            load(false);
+        }, 1000);
     }
 
     /** Same location with other models, for the reliability estimate. */
@@ -429,6 +450,7 @@
         singleclick.off(name, onClick);
         release(name, 'high');
         restoreAncestors?.();
+        if (retryTimer) clearInterval(retryTimer);
     });
 </script>
 

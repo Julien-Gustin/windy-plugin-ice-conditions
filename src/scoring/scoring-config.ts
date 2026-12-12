@@ -1,0 +1,199 @@
+/**
+ * Every tunable number of the rule-based model lives here, grouped by topic.
+ * Temperatures in °C, snow in cm, rain in mm, wind in km/h.
+ */
+export const scoringConfig = {
+    /** A day needs at least this share of valid hours to be used. */
+    minDayCoverage: 0.5,
+
+    /**
+     * Fixed analysis windows: the score never depends on the range the user chooses to DISPLAY.
+     * historyDays/forecastDays drive the ice type, preservation and thaw risk.
+     */
+    analysis: { historyDays: 7, forecastDays: 3 },
+
+    /** Weights of the overall score (sum = 1). */
+    weights: { formation: 0.35, preservation: 0.35, thawSafety: 0.3 },
+
+    /**
+     * Formation = cold accumulated over a fixed, long window.
+     * Waterfall ice grows with the cumulative negative air temperature since the start of the season
+     * ("freezing potential", Montagnat et al. 2010, J. Glaciol.), fast at first then asymptotically once the
+     * ice isolates the water from the air (Gauthier et al. 2013, J. Glaciol.); ice thickness grows like the
+     * square root of freezing degree days (Stefan's law). Hence: a net freezing potential over `windowDays`
+     * (warm days subtract their positive degrees) scored on its square root.
+     */
+    formation: {
+        /** Length of the freezing-potential window (days). */
+        windowDays: 30,
+        /** Net freezing potential (°C·day) that earns the full points. Heuristic calibration (≈ 30 days at −5 °C). */
+        fullFreezingPotential: 150,
+        /** Consecutive freezing days that earn the full points. */
+        consecutiveDaysForFull: 5,
+        /** Points: FDD / consecutive days / radiative cooling (sum = 100). */
+        parts: { fdd: 60, consecutive: 30, radiative: 10 },
+        /** A night hour is "radiative" when the sky is clear, the air calm and cold:
+         *  the ice surface then cools below the air temperature. */
+        radiative: { cloudMax: 30, windMax: 15, tempMax: 3, nightFrom: 20, nightTo: 7 },
+    },
+
+    /** Preservation = share of freezing hours over the next days (the analysis forecast window), minus a warmth penalty. */
+    preservation: { horizonDays: 3, penaltyPerDegree: 12 },
+
+    /** Thaw risk = share of hours above 0 + intensity of the warmest day. */
+    thaw: {
+        lookBehindDays: 2,
+        hoursWeight: 60,
+        intensityWeight: 40,
+        intensityPerDegree: 12,
+        /** Minimum thaw risk imposed by some ice types. */
+        floors: { 'no-ice': 95, 'rain-wash': 85, 'prolonged-thaw': 80, 'freeze-thaw': 55 } as Record<string, number>,
+    },
+
+    /** Thresholds that decide the ice type (see detectPattern). */
+    patterns: {
+        /** Drop of the daily mean within 2 days that counts as a drastic cooling. */
+        shockDrop: 8,
+        /** …followed by days all colder than this. */
+        shockAfterMax: -5,
+        /** Daily mean at or below which cold is "intense" (brittle). */
+        brittleMean: -10,
+        /** Progressive cooling: total decline over the history, and the mean it ends at. */
+        progressive: { minDecline: 6, endMean: -6 },
+        /** "No ice": ≥ 80 % of days with a mean at least this warm and no night frost. */
+        noIceMean: 5,
+        /** "Sorbet": stable around 0 °C. */
+        sorbet: { maxAbsMean: 2, maxTemp: 3, minTemp: -4 },
+        /** Refreezing: freezing days needed after the last thaw, and their maximum mean. */
+        refreezing: { minDays: 2, maxMean: -2 },
+        /** Warming ahead: forecast days warmer than this (°C), and how many. */
+        warmingAhead: { maxAbove: 3, days: 2 },
+    },
+
+    /** Effect of the ice type on the overall score. */
+    adjustments: {
+        shockPenalty: 25,
+        /** Cap kept for as long as a drastic cooling is in the window: the ice stays fragile. */
+        shockCap: 40,
+        brittlePenalty: 10,
+        progressivePenalty: 8,
+        sorbetCap: 55,
+        noIceCap: 5,
+    },
+
+    /** Dry cold spell → little water, the ice may be dried out. */
+    dry: { snowCm: 1, rainMm: 0.5 },
+
+    /** Score of today's conditions. */
+    today: {
+        warmPerDegree: 12, // −pts per °C of daily max above 0
+        warmNight: 30, // −pts if the daily min stays above 0
+        rainPerMm: 15, // −pts per mm of rain …
+        rainMax: 60, // … up to this
+        snow: [10, 20], // cm → −snowPts
+        snowPts: [10, 20],
+        wind: [30, 50], // km/h (max of wind and gusts) → −windPts
+        windPts: [8, 15],
+        sunCloudMax: 30, // mean daytime cloud cover (%) under which the sun counts …
+        sunTempMin: -2, // … if the daily max is above this
+        sunPts: 10,
+        brittleMax: -12.2,
+        brittlePts: 15,
+        veryColdMax: -17.8,
+        veryColdPts: 25,
+    },
+
+    /** Weather-based avalanche indicator (NOT the official bulletin). */
+    avalanche: {
+        snow24: [5, 15, 30], // cm over −24 h…+24 h → +1 / +2 / +3 points
+        snow72: 60, // cm over −72 h…+24 h → +1
+        windKmh: 40, // with ≥ snow24[0] of snow → +1 (wind slabs)
+        rainOnSnowMm: 1, // → +2
+        rainOnSnowMinSnowCm: 5,
+        warmSpikeSnowCm: 20, // max above 0 °C over that much snow → +1
+        levels: [1, 3, 5], // points needed for level 2 / 3 / 4
+    },
+
+    /** "Should you go ice climbing?" decision aid (D. DeBruin), thresholds converted to °C. */
+    decision: {
+        rainMm: 0.5, // rain over −12 h…+24 h = "rain at the climbing site"
+        overnightAbove: 0, // daily min above this = warm night
+        warmDayMax: 0.56, // 33 °F
+        warmDays: 3,
+        dropC: 11.1, // 20 °F drop of the daily mean over 3 days
+        veryColdMax: -17.8, // 0 °F
+        brittleMax: -12.2, // 10 °F
+        snowDepthCm: 20,
+        snow24hCm: 20, // snowfall over −24 h…+24 h
+        snowWindCm: 10, // smaller snowfall that matters with wind ≥ windKmh
+        windKmh: 30,
+        bailCap: 20,
+        warningCap: 45,
+        considerPenalty: 5,
+        considerPenaltyMax: 15,
+    },
+
+    /**
+     * Correction to the icefall itself (see site/site.ts).
+     * Altitude: standard atmosphere lapse rate (ICAO, 6.5 °C/km). Real winter profiles often have inversions,
+     * so the correction is an estimate. Sun: direct sun warms the ice surface above the air temperature; the
+     * gains below (°C under a clear sky, scaled by 1 − cloud cover) are heuristic.
+     */
+    site: {
+        lapseRatePerM: 0.0065,
+        /** Snow / water ratio used when the correction flips rain ↔ snow (Open-Meteo: 0.7 cm per mm). */
+        snowCmPerMm: 0.7,
+        /** Rain becomes snow at or below this corrected temperature, snow becomes rain at or above `snowToRainC`. */
+        rainToSnowC: 0,
+        snowToRainC: 2,
+        sunGainC: { N: 0, E: 2, S: 3, W: 2 },
+        /** Daylight hours when `is_day` is missing. */
+        dayFrom: 8,
+        dayTo: 16,
+    },
+
+    /** Best climbing window of the day (hourly, on corrected temperatures). */
+    window: {
+        /** Good: between brittleMin and goodMax, no rain. Fair: up to fairMax or colder than brittleMin. */
+        goodMax: -0.5,
+        fairMax: 1,
+        brittleMin: -12.2,
+        rainMm: 0.2,
+        /** Minimum length (h) of a window worth suggesting. */
+        minHours: 2,
+        /** Today needs this many daylight hours left, otherwise tomorrow is shown. */
+        minHoursLeft: 2,
+    },
+
+    /** Agreement between weather models: spread of the overall score (pts) → reliability. */
+    compare: {
+        models: ['ecmwf_ifs', 'gfs_seamless', 'icon_seamless'],
+        maxModels: 3,
+        highSpread: 10,
+        mediumSpread: 25,
+    },
+
+    /** Calibration of fullFreezingPotential from the user's field observations. */
+    calibration: { minGood: 3, min: 40, max: 400 },
+};
+
+export type ScoringConfig = typeof scoringConfig;
+
+/** Copy of the config with a personal freezing-potential threshold (from field observations). */
+export const withFullPotential = (value: number | null, cfg: ScoringConfig = scoringConfig): ScoringConfig =>
+    value === null ? cfg : { ...cfg, formation: { ...cfg.formation, fullFreezingPotential: value } };
+
+/**
+ * Days to request so that the fixed analysis windows are always covered, whatever range the user displays.
+ */
+export function requestWindow(
+    displayPastDays: number,
+    displayForecastDays: number,
+    cfg: ScoringConfig = scoringConfig,
+) {
+    return {
+        pastDays: Math.max(displayPastDays, cfg.analysis.historyDays),
+        forecastDays: Math.max(displayForecastDays, cfg.analysis.forecastDays),
+        seasonDays: cfg.formation.windowDays,
+    };
+}

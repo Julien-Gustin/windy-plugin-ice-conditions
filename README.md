@@ -1,0 +1,114 @@
+# windy-plugin-ice-conditions
+
+A [Windy](https://www.windy.com) plugin that estimates **meteorological ice-climbing conditions** for any point on the map, in French and English.
+
+> ⚠️ This is a weather index. It says nothing about the real ice: thickness, cohesion, bonding or climbing safety. It replaces neither the avalanche bulletin nor judgement on site.
+
+## Features
+
+| Card | Content |
+|---|---|
+| Settings | Clicked location, icefall altitude and aspect, weather model (auto = finest model covering the spot), map layer toggle |
+| Favourite icefalls | Saved icefalls with their overall and today scores, synced with the Windy account |
+| Ice potential | Score 0–100 with formation, preservation and thaw-risk sub-scores. Each ⓘ shows the formula with the location's own numbers |
+| Model comparison | Same score with 2 other models; the spread gives the reliability |
+| Today's conditions | Score of the current day only, point by point, and the best climbing window (hour strip) |
+| Weather bulletin | Sentences for today, the past range and the coming days, plus snow, rain, wind and snow-depth totals |
+| Likely ice type | 14 types (sorbet, detached, rain-washed, freeze/thaw, fragile after a drastic cooling, brittle, recovering, snow-covered, no ice, …) with their typical temperature curve |
+| Temperature chart | Displayed range (past / forecast days), hourly history and forecast, 0 °C line, FDD indicators |
+| Avalanche indicator | 1–4 from model snow, wind and rain-on-snow, with a link to the official bulletin |
+| Advice | What to do for this ice type, points of attention, on-site checks |
+| Field reports | What you saw on site, stored with the model values; calibrates the formation threshold |
+| Ice colour | Glossary: blue, white, clear, dirty ice |
+| Map layer | Smooth heat-map of the score, down to about 500 m cells |
+
+## Development
+
+```bash
+npm install
+npm start              # dev server on https://localhost:9999 (rebuilds on save)
+npm test               # unit tests (vitest)
+npm run check          # TypeScript + svelte-check
+npm run format         # prettier
+npm run build          # dist/plugin.min.js
+```
+
+To try it in Windy:
+
+1. Run `npm start`.
+2. Open `https://localhost:9999/plugin.min.js` once and accept the self-signed certificate.
+3. Open <https://www.windy.com/developer-mode> in the same browser and load the plugin.
+4. Click the map, or right-click and choose the plugin.
+
+## Architecture
+
+```
+src/
+  plugin.svelte            Windy integration (click, marker, URL, map layer) and state
+  pluginConfig.ts          plugin metadata (name, version, private flag…)
+  weather/                 Open-Meteo client: retries, cache, auto model, batch requests
+  site/                    correction to the icefall: altitude (lapse rate), sun on its aspect
+  scoring/                 pure functions, no DOM:
+    scoring-config.ts        every threshold and weight, documented
+    ice-scoring.ts           sub-scores, ice type, overall score
+    today.ts  best-window.ts  compare.ts  calibration.ts
+    decision.ts  avalanche.ts  bulletin.ts  report.ts
+  storage/                 favourites + field reports: localStorage and Windy plugin storage
+  map/                     grid, smoothed raster, Leaflet overlay
+  ui/                      Svelte cards + pure helpers (chart, explanations, bulletin text)
+  i18n/                    fr.ts / en.ts (typed dictionaries)
+  utils/                   series helpers, daily stats, cache
+tests/                     unit tests
+```
+
+Scores are always computed on fixed analysis windows: 30 days of daily means for formation, 7 days of hourly history and 3 days of forecast for everything else. The past and forecast days chosen by the user only change what is displayed.
+
+## Scoring methodology
+
+**Formation (0–100).** Waterfall ice grows with the cumulative negative air temperature since the start of the season, the "freezing potential" ([Montagnat et al. 2010, J. Glaciol.](https://www.cambridge.org/core/journals/journal-of-glaciology/article/waterfall-ice-formation-structure-and-evolution/40B6A986541E1A24626192F68A5EED2F)). Growth is fast at first, then asymptotic once the ice isolates the water from the air ([Gauthier et al. 2013, J. Glaciol.](https://www.cambridge.org/core/journals/journal-of-glaciology/article/ice-cascade-growth-and-decay-a-thermodynamic-approach/271F447D2A799666FAE9A272ECC3D58F)). Ice thickness grows like √(freezing degree days), which is [Stefan's law](https://en.wikipedia.org/wiki/Stefan%27s_equation). The score is made of:
+- **60 pts:** √(net freezing potential over 30 days ÷ 150 °C·day). The potential is a running balance: freezing days add their degrees, warm days remove theirs.
+- **30 pts:** consecutive freezing days, full at 5.
+- **10 pts:** clear, calm, cold nights. Radiative cooling makes the ice surface colder than the air (Lacrux, P. von Känel).
+
+**Preservation.** Share of hours below 0 °C over today and the next 2 days, minus 12 pts per °C of average positive maximum.
+
+**Thaw risk.** 60 pts for the share of hours above 0 °C (last 2 days and next 3), plus 40 pts for the intensity of the maximum. Some ice types impose a minimum.
+
+**Overall score.** 0.35 formation + 0.35 preservation + 0.30 (100 − thaw), then adjusted:
+- **Ice type:** drastic cooling caps at 40, intense cold −10, progressive cooling −8, sorbet capped at 55, no ice capped at 5.
+- **Decision aid:** the "Should you go ice climbing?" flowchart (D. DeBruin, 2023). A bail case caps at 20, a conditional case at 45, and each "consider" point removes 5.
+
+**Icefall correction.** The data point's temperature is moved to the icefall's altitude with the standard lapse rate (−0.65 °C per 100 m); rain and snow are re-split when that crosses 0 °C. On E, S and W faces, sunny daylight hours (east: morning, west: afternoon, south: midday) get +2 to +3 °C × (1 − cloud cover) to mimic the sun warming the ice. With a known aspect, today's generic sun penalty is dropped.
+
+**Best window.** Daylight hours of today (tomorrow after dark) are good between −0.5 and −12.2 °C without rain, marginal up to +1 °C or below −12.2 °C, bad otherwise. The longest run of good hours (at least 2) is suggested, else the longest marginal run.
+
+**Model comparison.** The location is scored again with ECMWF IFS, NOAA GFS or DWD ICON. Spread ≤ 10 pts: high reliability, ≤ 25: medium, above: low.
+
+**Field calibration.** Each report stores the net freezing potential of that day. From 3 "good ice" reports, the median of their potentials can replace the 150 °C·day threshold (bounded to 40–400).
+
+All thresholds are in `src/scoring/scoring-config.ts`.
+
+### Limitations
+
+- Data is modelled (Open-Meteo), at about 1–13 km resolution with a 90 m terrain correction. It is not station data, and the microclimate of a gully is unknown.
+- The lapse rate is an average: winter inversions can make valleys colder than slopes. The sun gains are estimates.
+- The 150 °C·day calibration and most thresholds are heuristics until enough field reports calibrate them.
+- Snow depth is missing for some models (shown as n/a). The avalanche indicator is not the official bulletin.
+
+## Publishing (private)
+
+`private: true` in `src/pluginConfig.ts` keeps the plugin out of the public gallery: it is published, but only people with its installation URL can load it.
+
+1. Create an API key at <https://api.windy.com/keys>.
+2. In the GitHub repository, add the key as the secret `WINDY_API_KEY` (Settings → Secrets and variables → Actions).
+3. Run the **publish-plugin** action (Actions tab). It checks, tests, builds and uploads the plugin, then prints the installation URL in its log.
+4. On windy.com, open the plugin menu, choose to install a plugin from a URL, and paste it.
+5. For updates, raise `version` in both `package.json` and `pluginConfig.ts` and run the action again.
+
+To make it public later: set `private: false`, replace `src/screenshot.jpg`, publish, and announce it on the [Windy community forum](https://community.windy.com/topic/31066/list-of-finished-windy-plugins-v42). See <https://docs.windy-plugins.com/getting-started/publishing-plugin.html>.
+
+The free [Open-Meteo](https://open-meteo.com) API is for non-commercial use, with daily and per-minute limits, and requires attribution (CC BY 4.0).
+
+## License
+
+MIT. Weather data © Open-Meteo (CC BY 4.0).

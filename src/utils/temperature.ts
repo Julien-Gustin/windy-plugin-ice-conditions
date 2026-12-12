@@ -1,4 +1,4 @@
-import type { DayStats, HourlySeries } from '../types/weather';
+import type { DayStats, Forecast, HourlySeries } from '../types/weather';
 
 export const clamp = (v: number, lo = 0, hi = 100): number => Math.min(hi, Math.max(lo, v));
 
@@ -61,4 +61,16 @@ export function consecutiveFreezingDays(days: DayStats[]): number {
     let n = 0;
     for (let i = days.length - 1; i >= 0 && days[i].mean < 0; i--) n++;
     return n;
+}
+
+/**
+ * Positive degree-days (°C·day) over the local dates [from, to): Σ max(0, T) / 24 on hourly temperatures.
+ * The melt of snow and ice is proportional to it (temperature-index or degree-day models, Hock 2003).
+ */
+export function positiveDegreeDays(data: Forecast, from: string, to: string): number {
+    return data.hourly.time.reduce((s, time, i) => {
+        const t = data.hourly.temp[i];
+        const date = time.slice(0, 10);
+        return date >= from && date < to && typeof t === 'number' && t > 0 ? s + t / 24 : s;
+    }, 0);
 }

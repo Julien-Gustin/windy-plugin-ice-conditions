@@ -71,13 +71,13 @@ Scores are always computed on fixed analysis windows: 30 days of daily means for
 - **30 pts:** consecutive freezing days, full at 5.
 - **10 pts:** clear, calm, cold nights. Radiative cooling makes the ice surface colder than the air (Lacrux, P. von Känel).
 
-**Preservation.** Share of hours below 0 °C over today and the next 2 days, minus 12 pts per °C of average positive maximum.
+**Preservation.** Temperature-index melt model ([Hock 2003, J. Hydrol. 282](https://doi.org/10.1016/S0022-1694(03)00257-9)): melt is proportional to positive degree-days (PDD). Score = 100 · exp(−PDD over today and the next 3 days ÷ 2 °C·day). A day peaking at +1 °C barely counts; a long thaw drives the score to 0.
 
-**Thaw risk.** 60 pts for the share of hours above 0 °C (last 2 days and next 3), plus 40 pts for the intensity of the maximum. Some ice types impose a minimum.
+**Thaw risk.** 100 · (1 − exp(−PDD over the last 2 days and tomorrow ÷ 2 °C·day)). Some ice types impose a minimum.
 
 **Overall score.** 0.35 formation + 0.35 preservation + 0.30 (100 − thaw), then adjusted:
-- **Ice type:** drastic cooling caps at 40, intense cold −10, progressive cooling −8, sorbet capped at 55, no ice capped at 5.
-- **Decision aid:** the "Should you go ice climbing?" flowchart (D. DeBruin, 2023). A bail case caps at 20, a conditional case at 45, and each "consider" point removes 5.
+- **Ice type:** drastic cooling caps at 40, intense cold −10, progressive cooling −8, sorbet capped at 75, no ice capped at 5.
+- **Decision aid:** the "Should you go ice climbing?" flowchart (D. DeBruin, 2023). A bail case caps at 20, a conditional case at 45, and each "consider" point removes 5. Warm days mean peaks above +3 °C (a sorbet day around +1 °C is tolerated), and brittle means a maximum below −10 °C (Weiss et al. 2011). The confidence is shown only when it is below 90 %.
 
 **Icefall correction.** The data point's temperature is moved to the icefall's altitude with the standard lapse rate (−0.65 °C per 100 m); rain and snow are re-split when that crosses 0 °C. On E, S and W faces, sunny daylight hours (east: morning, west: afternoon, south: midday) get +2 to +3 °C × (1 − cloud cover) to mimic the sun warming the ice. With a known aspect, today's generic sun penalty is dropped.
 

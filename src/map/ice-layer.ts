@@ -4,6 +4,7 @@ import { renderRaster, smoothGrid } from './raster';
 import { fetchWeatherGrid, WeatherError } from '../weather/open-meteo-client';
 import { requestWindow, type ScoringConfig } from '../scoring/scoring-config';
 import { scoreIce } from '../scoring/ice-scoring';
+import { atDay } from '../utils/series';
 
 export type LayerStatus = 'off' | 'zoom' | 'loading' | 'ready' | 'limit' | 'error';
 
@@ -12,6 +13,8 @@ export interface LayerParams {
     forecastDays: number;
     model: string;
     cfg?: ScoringConfig;
+    /** 0 = today, 1 = tomorrow. */
+    day?: number;
 }
 
 /** Minimum Leaflet zoom for the layer (below this the grid would cover too much area). */
@@ -73,11 +76,11 @@ export class IceMapLayer {
         });
         if (!cells.length) return;
         this.onStatus('loading');
-        const { pastDays, forecastDays, model, cfg } = this.getParams();
+        const { pastDays, forecastDays, model, cfg, day = 0 } = this.getParams();
         try {
             const data = await fetchWeatherGrid(cells, { ...requestWindow(pastDays, forecastDays), model });
             if (token !== this.token) return; // superseded by a newer request
-            const raw = data.map(f => (f ? scoreIce(f, cfg).overall : null));
+            const raw = data.map(f => (f ? scoreIce(atDay(f, day), cfg).overall : null));
             const values = smoothGrid(raw, rows, cols, 1);
 
             const scale = Math.max(4, Math.floor(512 / Math.max(rows, cols)));

@@ -29,23 +29,15 @@ export function explain(key: Explainable, r: ScoreResult, t: Dict): string {
         }
         case 'preservation': {
             const p = d.preservation;
-            return fill(x.preservation, {
-                total: r.preservation,
-                days: p.days,
-                share: f0(p.coldSharePct),
-                coldPts: f0(p.coldPts),
-                posMax: f1(p.posMax),
-                penalty: f0(p.penalty),
-            });
+            return fill(x.preservation, { total: r.preservation, days: p.days, pdd: f1(p.pdd), scale: p.scale });
         }
         case 'thaw': {
             const h = d.thaw;
             return fill(x.thaw, {
                 total: r.thawRisk,
-                share: f0(h.hoursSharePct),
-                hoursPts: f1(h.hoursPts),
-                maxT: f1(h.maxT),
-                intensityPts: f1(h.intensityPts),
+                days: h.days,
+                pdd: f1(h.pdd),
+                scale: h.scale,
                 floor: h.floor ? x.thawFloor : '',
             });
         }

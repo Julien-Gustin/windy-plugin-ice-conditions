@@ -51,12 +51,12 @@ export const en: Dict = {
         confidence: 'Data confidence',
         info: {
             overall:
-                'Weighted mean: 35 % formation + 35 % preservation + 30 % (100 − thaw), then capped (bail 20, extreme cold 45, drastic cooling 40, no ice 5) and reduced by 5 per “consider” point. A weather index: it does not measure ice safety.',
+                'Weighted mean: 35 % formation + 35 % preservation + 30 % (100 − thaw), then adjusted by ice type (drastic cooling −25 and capped at 40, progressive −8, intense cold −10, sorbet capped at 75, no ice 5), capped by the decision aid (bail 20, warning 45) and reduced by 5 per “consider” point. A weather index: it does not measure ice safety.',
             formation:
                 'Cold accumulated over the last 30 days, whatever range is displayed. Waterfall ice grows with the cumulative negative temperature (“freezing potential”, Montagnat et al. 2010), fast at first then more and more slowly (Gauthier et al. 2013; Stefan’s law: thickness ∝ √freezing degree days). Net freezing potential = day-by-day balance: a day at −4 °C adds 4, a day at +3 °C removes 3 (a thaw erases cold). Out of 100: 60 pts from √(potential ÷ 150 °C·d), 30 pts for consecutive freezing days (5 = max), 10 pts for clear, calm, cold nights (the ice then cools below the air).',
             preservation:
-                'Share of hours below 0 °C over today and the next 2 days, minus 12 points per °C of average positive maximum.',
-            thaw: 'Higher = worse. 60 pts for the share of hours > 0 °C, 40 pts for the intensity of the maximum (12 per °C). A minimum is imposed by some ice types (rain, mild spell…).',
+                'Melt to come over today and the next 2 days, with the degree-day model of glaciology (Hock 2003): melt is proportional to the sum of degrees above 0 °C (positive degree-days, PDD). A few hours at +0.2 °C barely count, an afternoon at +8 °C a lot. Score = 100 × e^(−PDD ÷ 2): 1 °C·d → 61, 2 → 37, 4 → 14.',
+            thaw: 'Higher = worse. Melt already suffered or under way: positive degree-days of the last 2 days and today. Risk = 100 × (1 − e^(−PDD ÷ 2)). Minimum imposed by some ice types (rain, prolonged mild spell…).',
             confidence: 'Share of model hours with a valid temperature. Modelled data, not measured on site.',
         },
         explain: {
@@ -69,8 +69,8 @@ export const en: Dict = {
             radiativeOn: 'Clear, calm, cold nights: {share} % → {pts}/10 pts',
             radiativeOff: 'Clear nights: no data (other points rescaled)',
             preservation:
-                'Preservation = {total}/100\n• Hours below 0 °C over the next {days} d: {share} % → {coldPts}/100 pts\n• Average positive maximum {posMax} °C × 12 → −{penalty} pts',
-            thaw: 'Thaw risk = {total}/100\n• Hours > 0 °C: {share} % → {hoursPts}/60 pts\n• Maximum {maxT} °C → intensity {intensityPts}/40 pts{floor}',
+                'Preservation = {total}/100\n• Positive degree-days over {days} d: {pdd} °C·d\n• 100 × e^(−{pdd} ÷ {scale}) = {total}',
+            thaw: 'Thaw risk = {total}/100\n• Positive degree-days over {days} d: {pdd} °C·d\n• 100 × (1 − e^(−{pdd} ÷ {scale})){floor}',
             thawFloor: '\n• Minimum imposed by the ice type',
         },
     },
@@ -243,14 +243,14 @@ export const en: Dict = {
         bail: {
             rain: 'Rain at the climbing site ({v} mm)',
             'overnight-warm': 'Night above 0 °C (min {v} °C)',
-            'warm-days': '{v} consecutive days with a max above 0 °C',
+            'warm-days': '{v} consecutive days with a max above +3 °C',
         },
         warn: {
             'cold-drop': '{v} °C drop over 3 days: bail if daggers or pillars overhead or on the objective',
             'very-cold': 'Max {v} °C (< −18 °C): bail if the ice is vertical (≥ 80°)',
         },
         consider: {
-            brittle: 'Max {v} °C (< −12 °C): brittle ice',
+            brittle: 'Max {v} °C (< −10 °C): brittle ice',
             'snow-depth': 'Modelled snow {v} cm (> 20 cm): check ice thickness',
             'avalanche-precip': '{v} cm of snow in 48 h: avalanche hazard possible',
             'avalanche-wind': 'Snow + wind {v} km/h: wind slabs possible',

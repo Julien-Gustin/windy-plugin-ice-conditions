@@ -37,11 +37,14 @@
         {/if}
     {/each}
 
-    <div class="size-xs muted conf">
-        {t.score.confidence} : {num(t, result.confidence * 100)} %
-        <button class="info-btn" on:click={() => toggle('confidence')}>ⓘ</button>
-    </div>
-    {#if open === 'confidence'}<p class="infobox">{t.score.info.confidence}</p>{/if}
+    <!-- Shown only when hours are missing; the model comparison gives the forecast reliability. -->
+    {#if result.confidence < 0.9}
+        <div class="size-xs muted conf">
+            {t.score.confidence} : {num(t, result.confidence * 100)} %
+            <button class="info-btn" on:click={() => toggle('confidence')}>ⓘ</button>
+        </div>
+        {#if open === 'confidence'}<p class="infobox">{t.score.info.confidence}</p>{/if}
+    {/if}
 </Card>
 
 <script lang="ts">

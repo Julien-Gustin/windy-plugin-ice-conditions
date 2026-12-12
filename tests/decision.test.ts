@@ -60,9 +60,10 @@ describe('decision aid (flowchart)', () => {
         expect(d.verdict).toBe('bail');
         expect(d.bail[0].key).toBe('rain');
     });
-    it('warm night → bail; 3 warm days → bail', () => {
+    it('warm night → bail; 3 days above +3 °C → bail, but not a stable ±1 °C (sorbet)', () => {
         expect(decide(make(() => 4)).bail.map(r => r.key)).toContain('overnight-warm');
-        const w = decide(make((d, h) => (h >= 10 && h <= 16 ? 3 : -5)));
+        const w = decide(make((d, h) => (h >= 10 && h <= 16 ? 5 : -5)));
+        expect(decide(make((d, h) => (h >= 10 && h <= 16 ? 1 : -3))).bail.map(r => r.key)).not.toContain('warm-days');
         expect(w.bail.map(r => r.key)).toContain('warm-days');
     });
     it('20F drop in 48 h → warning (conditional), verdict consider', () => {

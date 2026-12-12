@@ -51,12 +51,12 @@ export const fr: Dict = {
         confidence: 'Fiabilité des données',
         info: {
             overall:
-                'Moyenne pondérée : 35 % formation + 35 % conservation + 30 % (100 − dégel), puis plafonnée (renoncer 20, froid extrême 45, refroidissement brutal 40, pas de glace 5) et réduite de 5 par point à considérer. Indice météo : il ne mesure pas la sécurité de la glace.',
+                'Moyenne pondérée : 35 % formation + 35 % conservation + 30 % (100 − dégel), puis ajustée selon le type de glace (refroidissement brutal −25 et plafond 40, progressif −8, grand froid −10, sorbet plafonné à 75, pas de glace 5), plafonnée par l’aide à la décision (renoncer 20, avertissement 45) et réduite de 5 par point à considérer. Indice météo : il ne mesure pas la sécurité de la glace.',
             formation:
                 'Froid accumulé sur les 30 derniers jours, quel que soit l’affichage choisi. Une cascade de glace grossit avec le cumul des températures négatives (« potentiel de gel », Montagnat et al. 2010), vite au début puis de plus en plus lentement (Gauthier et al. 2013 ; loi de Stefan : épaisseur ∝ √degrés-jours de gel). Potentiel de gel net = bilan jour par jour : un jour à −4 °C ajoute 4, un jour à +3 °C retire 3 (un redoux efface du froid). Sur 100 : 60 pts selon √(potentiel ÷ 150 °C·j), 30 pts de jours de gel consécutifs (5 = max), 10 pts de nuits claires, calmes et froides (la glace se refroidit alors plus que l’air).',
             preservation:
-                'Part des heures sous 0 °C sur aujourd’hui et les 2 jours suivants, moins 12 points par °C de maximum positif moyen.',
-            thaw: 'Plus haut = pire. 60 pts pour la part d’heures > 0 °C, 40 pts pour l’intensité du maximum (12 par °C). Minimum imposé par certains types de glace (pluie, douceur…).',
+                'Fonte à venir sur aujourd’hui et les 2 jours suivants, avec le modèle degrés-jours de la glaciologie (Hock 2003) : la fonte est proportionnelle à la somme des degrés au-dessus de 0 °C (degrés-jours positifs, DJP). Quelques heures à +0,2 °C ne comptent presque pas, un après-midi à +8 °C beaucoup. Score = 100 × e^(−DJP ÷ 2) : 1 °C·j → 61, 2 → 37, 4 → 14.',
+            thaw: 'Plus haut = pire. Fonte déjà subie ou en cours : degrés-jours positifs des 2 derniers jours et d’aujourd’hui. Risque = 100 × (1 − e^(−DJP ÷ 2)). Minimum imposé par certains types de glace (pluie, redoux prolongé…).',
             confidence:
                 'Part des heures du modèle avec une température valide. Données modélisées, pas mesurées sur place.',
         },
@@ -70,8 +70,8 @@ export const fr: Dict = {
             radiativeOn: 'Nuits claires, calmes et froides : {share} % → {pts}/10 pts',
             radiativeOff: 'Nuits claires : pas de données (autres points remis à l’échelle)',
             preservation:
-                'Conservation = {total}/100\n• Heures sous 0 °C sur {days} j à venir : {share} % → {coldPts}/100 pts\n• Maximum positif moyen {posMax} °C × 12 → −{penalty} pts',
-            thaw: 'Risque de dégel = {total}/100\n• Heures > 0 °C : {share} % → {hoursPts}/60 pts\n• Maximum {maxT} °C → intensité {intensityPts}/40 pts{floor}',
+                'Conservation = {total}/100\n• Degrés-jours positifs sur {days} j : {pdd} °C·j\n• 100 × e^(−{pdd} ÷ {scale}) = {total}',
+            thaw: 'Risque de dégel = {total}/100\n• Degrés-jours positifs sur {days} j : {pdd} °C·j\n• 100 × (1 − e^(−{pdd} ÷ {scale})){floor}',
             thawFloor: '\n• Minimum imposé par le type de glace',
         },
     },
@@ -244,14 +244,14 @@ export const fr: Dict = {
         bail: {
             rain: 'Pluie sur le site ({v} mm)',
             'overnight-warm': 'Nuit > 0 °C (minimum {v} °C)',
-            'warm-days': '{v} jours de suite avec maximum > 0 °C',
+            'warm-days': '{v} jours de suite avec maximum > +3 °C',
         },
         warn: {
             'cold-drop': 'Chute de {v} °C en 3 jours : renoncez si colonnes ou dagues au-dessus ou sur l’objectif',
             'very-cold': 'Maximum {v} °C (< −18 °C) : renoncez si la glace est verticale (≥ 80°)',
         },
         consider: {
-            brittle: 'Maximum {v} °C (< −12 °C) : glace cassante',
+            brittle: 'Maximum {v} °C (< −10 °C) : glace cassante',
             'snow-depth': 'Neige modélisée {v} cm (> 20 cm) : vérifiez l’épaisseur de glace',
             'avalanche-precip': '{v} cm de neige en 48 h : danger d’avalanche possible',
             'avalanche-wind': 'Neige + vent {v} km/h : plaques à vent possibles',

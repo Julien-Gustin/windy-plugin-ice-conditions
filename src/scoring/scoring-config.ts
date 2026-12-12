@@ -37,15 +37,18 @@ export const scoringConfig = {
         radiative: { cloudMax: 30, windMax: 15, tempMax: 3, nightFrom: 20, nightTo: 7 },
     },
 
-    /** Preservation = share of freezing hours over the next days (the analysis forecast window), minus a warmth penalty. */
-    preservation: { horizonDays: 3, penaltyPerDegree: 12 },
+    /**
+     * Melt, with the degree-day (temperature-index) model used in glaciology (Hock 2003, J. Hydrol. 282): melt is
+     * proportional to the positive degree-days (PDD, Σ max(0, T) / 24 per hour). +0.2 °C for a few hours barely
+     * matters, +8 °C all afternoon does. Scores decay exponentially with the PDD; `scalePdd` (°C·day) is a
+     * heuristic scale: 1 °C·day → 61, 2 → 37, 4 → 14.
+     */
+    preservation: { horizonDays: 3, scalePdd: 2 },
 
-    /** Thaw risk = share of hours above 0 + intensity of the warmest day. */
+    /** Thaw risk = melt over the last days and today (damage already done or under way). */
     thaw: {
         lookBehindDays: 2,
-        hoursWeight: 60,
-        intensityWeight: 40,
-        intensityPerDegree: 12,
+        scalePdd: 2,
         /** Minimum thaw risk imposed by some ice types. */
         floors: { 'no-ice': 95, 'rain-wash': 85, 'prolonged-thaw': 80, 'freeze-thaw': 55 } as Record<string, number>,
     },
@@ -150,11 +153,13 @@ export const scoringConfig = {
     decision: {
         rainMm: 0.5, // rain over −12 h…+24 h = "rain at the climbing site"
         overnightAbove: 0, // daily min above this = warm night
-        warmDayMax: 0.56, // 33 °F
+        // DeBruin uses 33 °F (0.56 °C). Ice stable around 0 °C with maxima ≤ +3 °C is ductile and favourable
+        // ("sorbet", Petzl / LGGE study, Weiss et al. 2011), so a warm day here is one with a maximum above +3 °C.
+        warmDayMax: 3,
         warmDays: 3,
         dropC: 11.1, // 20 °F drop of the daily mean over 3 days
         veryColdMax: -17.8, // 0 °F
-        brittleMax: -12.2, // 10 °F
+        brittleMax: -10, // DeBruin: 10 °F (−12.2 °C); Weiss et al. 2011: brittleness below −10 °C
         snowDepthCm: 20,
         snow24hCm: 20, // snowfall over −24 h…+24 h
         snowWindCm: 10, // smaller snowfall that matters with wind ≥ windKmh

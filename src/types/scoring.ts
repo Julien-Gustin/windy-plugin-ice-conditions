@@ -33,8 +33,10 @@ export interface ScoreDetails {
         radiativeShare: number | null; // 0-1 of clear/calm/cold night hours, null = no data
         radiativePts: number | null; // out of parts.radiative
     };
-    preservation: { coldSharePct: number; coldPts: number; posMax: number; penalty: number; days: number };
-    thaw: { hoursSharePct: number; hoursPts: number; maxT: number; intensityPts: number; floor: boolean };
+    /** Positive degree-days (°C·day) over the next `days` days, and the decay scale. */
+    preservation: { pdd: number; scale: number; days: number };
+    /** Positive degree-days over the last days and today; floor = minimum imposed by the ice type. */
+    thaw: { pdd: number; scale: number; days: number; floor: boolean };
     overall: { base: number; cap: number | null; penalty: number };
 }
 

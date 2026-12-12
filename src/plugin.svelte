@@ -180,7 +180,7 @@
     let layerResolutionKm: number | null = null;
     let layerModel = '';
     const layer = new IceMapLayer(
-        () => ({ pastDays, forecastDays, model, cfg }),
+        () => ({ pastDays, forecastDays, model, cfg, day }),
         (status, resolutionKm, usedModel) => {
             layerStatus = status;
             if (resolutionKm !== undefined) layerResolutionKm = resolutionKm;
@@ -209,6 +209,7 @@
             : null;
     $: layerMessage = describeLayer(layerStatus, layerResolutionKm, layerModel, t);
     $: scoreFavorites(user.favorites, cfg, day);
+    $: (day, layerOn && layer.schedule()); // the map layer follows the today / tomorrow switch
 
     // ── Helpers ──────────────────────────────────────────────────────────────
     function describeLayer(status: LayerStatus, km: number | null, used: string, d: typeof t): string {

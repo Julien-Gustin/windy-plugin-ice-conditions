@@ -5,9 +5,9 @@ import { scoringConfig, type ScoringConfig } from './scoring-config';
 import { avalancheIndicator } from './avalanche';
 import { decide } from './decision';
 import { scoreToday } from './today';
-import { todayOf } from '../utils/series';
+import { addDays, todayOf } from '../utils/series';
 import { detectCooling, type CoolingEvent } from './cooling';
-import { clamp, fdd, netFreezingPotential, toDailyStats } from '../utils/temperature';
+import { clamp, fdd, netFreezingPotential, positiveDegreeDays, toDailyStats } from '../utils/temperature';
 
 /**
  * Split the hourly series at "now" into the fixed analysis windows:
@@ -122,8 +122,10 @@ export function radiativeShare(data: Forecast, cfg: ScoringConfig = scoringConfi
     const r = cfg.formation.radiative;
     let nights = 0;
     let good = 0;
+    // Fixed history window, so the score never depends on how many past days are displayed
+    const from = `${addDays(todayOf(data), -cfg.analysis.historyDays)}T00:00`;
     h.time.forEach((t, i) => {
-        if (t >= data.nowIso) return; // history only
+        if (t >= data.nowIso || t < from) return;
         const hour = Number(t.slice(11, 13));
         if (hour < r.nightFrom && hour >= r.nightTo) return;
         const cloud = h.cloud![i];
@@ -172,33 +174,26 @@ function scoreFormation(data: Forecast, history: DayStats[], forecast: DayStats[
     };
 }
 
-function scorePreservation(forecast: DayStats[], cfg: ScoringConfig) {
-    const near = forecast.slice(0, cfg.preservation.horizonDays);
-    const hours = near.reduce((s, d) => s + d.validHours, 0);
-    const coldShare = hours ? near.reduce((s, d) => s + d.hoursBelow0, 0) / hours : 0;
-    const posMax = near.reduce((s, d) => s + Math.max(0, d.max), 0) / (near.length || 1);
-    const penalty = cfg.preservation.penaltyPerDegree * posMax;
+function scorePreservation(data: Forecast, forecast: DayStats[], cfg: ScoringConfig) {
+    const c = cfg.preservation;
+    const today = todayOf(data);
+    const pdd = positiveDegreeDays(data, today, addDays(today, c.horizonDays));
     return {
-        score: clamp(100 * coldShare - penalty),
-        near,
-        details: { coldSharePct: 100 * coldShare, coldPts: 100 * coldShare, posMax, penalty, days: near.length },
+        score: 100 * Math.exp(-pdd / c.scalePdd),
+        near: forecast.slice(0, c.horizonDays),
+        details: { pdd, scale: c.scalePdd, days: c.horizonDays },
     };
 }
 
-function scoreThaw(history: DayStats[], near: DayStats[], pattern: Pattern, cfg: ScoringConfig) {
+function scoreThaw(data: Forecast, pattern: Pattern, cfg: ScoringConfig) {
     const t = cfg.thaw;
-    const window = [...history.slice(-t.lookBehindDays), ...near];
-    const hours = window.reduce((s, d) => s + d.validHours, 0);
-    const above = window.reduce((s, d) => s + d.hoursAbove0, 0);
-    const maxT = window.length ? Math.max(...window.map(d => d.max)) : 0;
-    const share = hours ? above / hours : 0;
-    const hoursPts = t.hoursWeight * share;
-    const intensityPts = (t.intensityWeight * clamp(t.intensityPerDegree * Math.max(0, maxT))) / 100;
-    const raw = clamp(hoursPts + intensityPts);
+    const today = todayOf(data);
+    const pdd = positiveDegreeDays(data, addDays(today, -t.lookBehindDays), addDays(today, 1));
+    const raw = 100 * (1 - Math.exp(-pdd / t.scalePdd));
     const floorValue = t.floors[pattern] ?? 0;
     return {
         score: Math.max(raw, floorValue),
-        details: { hoursSharePct: 100 * share, hoursPts, maxT, intensityPts, floor: raw < floorValue },
+        details: { pdd, scale: t.scalePdd, days: t.lookBehindDays + 1, floor: raw < floorValue },
     };
 }
 
@@ -234,8 +229,8 @@ export function scoreIce(data: Forecast, cfg: ScoringConfig = scoringConfig): Sc
     const pattern = refinePattern(detectPattern(history, forecast, cooling, cfg), decision);
 
     const formation = scoreFormation(data, history, forecast, cfg);
-    const preservation = scorePreservation(forecast, cfg);
-    const thaw = scoreThaw(history, preservation.near, pattern, cfg);
+    const preservation = scorePreservation(data, forecast, cfg);
+    const thaw = scoreThaw(data, pattern, cfg);
     const overall = combine(formation.score, preservation.score, thaw.score, pattern, decision, cfg);
 
     const validHours = data.hourly.temp.filter(v => typeof v === 'number').length;

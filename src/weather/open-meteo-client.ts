@@ -6,7 +6,8 @@ import type { Forecast } from '../types/weather';
 import { TtlCache } from '../utils/cache';
 
 const URL_BASE = 'https://api.open-meteo.com/v1/forecast';
-const HOURLY = 'temperature_2m,rain,snowfall,wind_speed_10m,wind_gusts_10m,snow_depth,cloud_cover,is_day';
+const HOURLY =
+    'temperature_2m,rain,snowfall,wind_speed_10m,wind_direction_10m,wind_gusts_10m,snow_depth,cloud_cover,is_day';
 /** Lighter set for the map layer (many points per request). */
 const HOURLY_LITE = 'temperature_2m,rain,snowfall,wind_speed_10m,cloud_cover';
 /** Locations per request. */
@@ -135,6 +136,7 @@ export function parseLocation(json: Json | undefined, p: Point, model = 'best_ma
             snowfall: series(h.snowfall, n),
             wind: series(h.wind_speed_10m, n),
             gust: series(h.wind_gusts_10m, n),
+            windDir: series(h.wind_direction_10m, n),
             snowDepth: series(h.snow_depth, n),
             cloud: series(h.cloud_cover, n),
             isDay: series(h.is_day, n),

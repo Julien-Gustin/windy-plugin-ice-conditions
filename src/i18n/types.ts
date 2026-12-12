@@ -1,7 +1,6 @@
 import type { BailKey, ConsiderKey, WarningKey } from '../types/decision';
 import type { Pattern, TodayKey } from '../types/scoring';
 import type { Trend } from '../scoring/bulletin';
-import type { ObservedIce } from '../scoring/calibration';
 import type { Reliability } from '../scoring/compare';
 import type { Aspect } from '../types/weather';
 
@@ -70,7 +69,9 @@ export interface Dict {
         range: string; // {min} {max}
         freezing: string; // {h} {n}
         sky: Record<'clear' | 'mixed' | 'overcast', string>;
-        wind: Record<'calm' | 'moderate' | 'strong', string>; // {v}
+        wind: Record<'calm' | 'moderate' | 'strong', string>; // {v} speed, {d} ', NW' or ''
+        /** 8-point compass, from north clockwise. */
+        compass: [string, string, string, string, string, string, string, string];
         trend: Record<Trend, string>;
         dry: string;
         rain: string;
@@ -95,7 +96,7 @@ export interface Dict {
         info: string;
         history: string;
         forecast: string;
-        fddPast: string;
+        fddPast: string; // {n} = displayed past days
         fddForecast: string;
         freezingDays: string;
     };
@@ -147,21 +148,6 @@ export interface Dict {
         reliability: Record<Reliability, string>; // {v}
         loading: string;
         error: string;
-    };
-    field: {
-        title: string;
-        info: string;
-        question: string;
-        ice: Record<ObservedIce, string>;
-        note: string;
-        save: string;
-        saved: string;
-        pending: string; // {good} {needed}
-        ready: string; // {value} {current}
-        use: string;
-        unit: string;
-        export: string;
-        remove: string;
     };
     colors: { title: string; items: { name: string; dot: string; text: string }[] };
 }

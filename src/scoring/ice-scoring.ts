@@ -6,7 +6,7 @@ import { avalancheIndicator } from './avalanche';
 import { decide } from './decision';
 import { scoreToday } from './today';
 import { todayOf } from '../utils/series';
-import { clamp, consecutiveFreezingDays, fdd, netFreezingPotential, toDailyStats } from '../utils/temperature';
+import { clamp, fdd, netFreezingPotential, toDailyStats } from '../utils/temperature';
 
 /**
  * Split the hourly series at "now" into the fixed analysis windows:
@@ -150,7 +150,6 @@ function scoreFormation(data: Forecast, history: DayStats[], forecast: DayStats[
 
     let consecutive = 0;
     for (let i = means.length - 1; i >= 0 && means[i] < 0; i--) consecutive++;
-    if (consecutive === means.length) consecutive += consecutiveFreezingDays(forecast.slice(0, 1));
     const consecutivePts =
         f.parts.consecutive * (Math.min(consecutive, f.consecutiveDaysForFull) / f.consecutiveDaysForFull);
 

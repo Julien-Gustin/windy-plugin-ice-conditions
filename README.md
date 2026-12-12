@@ -18,7 +18,6 @@ A [Windy](https://www.windy.com) plugin that estimates **meteorological ice-clim
 | Temperature chart | Displayed range (past / forecast days), hourly history and forecast, 0 °C line, FDD indicators |
 | Avalanche indicator | 1–4 from model snow, wind and rain-on-snow, with a link to the official bulletin |
 | Advice | What to do for this ice type, points of attention, on-site checks |
-| Field reports | What you saw on site, stored with the model values; calibrates the formation threshold |
 | Ice colour | Glossary: blue, white, clear, dirty ice |
 | Map layer | Smooth heat-map of the score, down to about 500 m cells |
 
@@ -51,9 +50,9 @@ src/
   scoring/                 pure functions, no DOM:
     scoring-config.ts        every threshold and weight, documented
     ice-scoring.ts           sub-scores, ice type, overall score
-    today.ts  best-window.ts  compare.ts  calibration.ts
+    today.ts  best-window.ts  compare.ts
     decision.ts  avalanche.ts  bulletin.ts  report.ts
-  storage/                 favourites + field reports: localStorage and Windy plugin storage
+  storage/                 favourites: localStorage and Windy plugin storage
   map/                     grid, smoothed raster, Leaflet overlay
   ui/                      Svelte cards + pure helpers (chart, explanations, bulletin text)
   i18n/                    fr.ts / en.ts (typed dictionaries)
@@ -84,15 +83,13 @@ Scores are always computed on fixed analysis windows: 30 days of daily means for
 
 **Model comparison.** The location is scored again with ECMWF IFS, NOAA GFS or DWD ICON. Spread ≤ 10 pts: high reliability, ≤ 25: medium, above: low.
 
-**Field calibration.** Each report stores the net freezing potential of that day. From 3 "good ice" reports, the median of their potentials can replace the 150 °C·day threshold (bounded to 40–400).
-
 All thresholds are in `src/scoring/scoring-config.ts`.
 
 ### Limitations
 
 - Data is modelled (Open-Meteo), at about 1–13 km resolution with a 90 m terrain correction. It is not station data, and the microclimate of a gully is unknown.
 - The lapse rate is an average: winter inversions can make valleys colder than slopes. The sun gains are estimates.
-- The 150 °C·day calibration and most thresholds are heuristics until enough field reports calibrate them.
+- The 150 °C·day calibration and most thresholds are heuristics, not validated against field observations.
 - Snow depth is missing for some models (shown as n/a). The avalanche indicator is not the official bulletin.
 
 ## Publishing (private)
@@ -104,6 +101,8 @@ All thresholds are in `src/scoring/scoring-config.ts`.
 3. Run the **publish-plugin** action (Actions tab). It checks, tests, builds and uploads the plugin, then prints the installation URL in its log.
 4. On windy.com, open the plugin menu, choose to install a plugin from a URL, and paste it.
 5. For updates, raise `version` in both `package.json` and `pluginConfig.ts` and run the action again.
+
+Without GitHub: put `export WINDY_API_KEY=...` in `.secret-api-key.sh` (git-ignored) and run `npm run publish:windy`. It runs the same checks, then uploads.
 
 To make it public later: set `private: false`, replace `src/screenshot.jpg`, publish, and announce it on the [Windy community forum](https://community.windy.com/topic/31066/list-of-finished-windy-plugins-v42). See <https://docs.windy-plugins.com/getting-started/publishing-plugin.html>.
 

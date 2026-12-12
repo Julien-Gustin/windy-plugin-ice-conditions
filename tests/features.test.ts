@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { bestWindow } from '../src/scoring/best-window';
-import { calibrate, type Observation } from '../src/scoring/calibration';
 import { agreement, comparisonModels } from '../src/scoring/compare';
 import { scoreIce } from '../src/scoring/ice-scoring';
-import { scoringConfig, withFullPotential } from '../src/scoring/scoring-config';
+import { scoringConfig } from '../src/scoring/scoring-config';
 import { altitudeShift, applySite, sunHours } from '../src/site/site';
 import { newest, parseUserData, UserStore, type Backend } from '../src/storage/user-data';
 import type { Forecast } from '../src/types/weather';
+import { displayedPastFdd, displayWindow } from '../src/ui/display-window';
+import { compassIndex, prevailingDirection } from '../src/utils/series';
 
 /** 3 days (1-3 Dec), daylight 8-16 h, now = 2 Dec `nowHour`; `temp(d, h)` gives the hourly temperature. */
 function make(temp: (d: number, h: number) => number, nowHour = 6, opts: Partial<Forecast['hourly']> = {}): Forecast {
@@ -86,6 +87,24 @@ describe('site correction', () => {
     });
 });
 
+describe('displayed past FDD', () => {
+    it('follows the number of past days chosen', () => {
+        // 1 Dec: −3 °C, 2 Dec (today): −10 °C
+        const data = make(d => (d === 0 ? -3 : -10));
+        expect(displayedPastFdd(displayWindow(data, 1, 1))).toBeCloseTo(3);
+        expect(displayedPastFdd(displayWindow(data, 3, 1))).toBeCloseTo(3); // only 1 past day in the data
+    });
+});
+
+describe('wind direction', () => {
+    it('averages directions as vectors and names the sector', () => {
+        expect(prevailingDirection([10, 10], [350, 10])).toBeCloseTo(0);
+        expect(prevailingDirection([10, 30], [270, 0])).toBeCloseTo(341.6, 1); // mostly north, a bit west
+        expect(prevailingDirection([0, 0], [90, 90])).toBeNull();
+        expect([0, 44, 90, 200, 315, 359].map(compassIndex)).toEqual([0, 1, 2, 4, 7, 0]);
+    });
+});
+
 describe('best window', () => {
     it('picks the cold daylight hours and avoids the warm afternoon', () => {
         // −4 °C until 11 h, then +2 °C
@@ -131,36 +150,6 @@ describe('model comparison', () => {
     });
 });
 
-describe('calibration', () => {
-    const obs = (ice: Observation['ice'], fp: number): Observation => ({
-        id: String(fp),
-        date: '2026-12-01',
-        lat: 45,
-        lon: 6,
-        ice,
-        freezingPotential: fp,
-        overall: 50,
-        pattern: 'cold-stable',
-        model: 'm',
-    });
-
-    it('waits for enough good-ice reports', () => {
-        expect(calibrate([obs('good', 80), obs('none', 10)])).toEqual({ status: 'pending', good: 1, needed: 3 });
-    });
-
-    it('uses the median freezing potential of good ice', () => {
-        const c = calibrate([obs('good', 80), obs('good', 120), obs('good', 100), obs('wet', 300)]);
-        expect(c).toEqual({ status: 'ready', value: 100, good: 3, current: 150 });
-    });
-
-    it('changes the formation score through the config', () => {
-        const data = make(() => -5);
-        const strict = scoreIce(data).formation;
-        const lenient = scoreIce(data, withFullPotential(10)).formation;
-        expect(lenient).toBeGreaterThan(strict);
-    });
-});
-
 describe('user data', () => {
     const memory = (initial: string | null = null): Backend & { value: string | null } => {
         const b = {
@@ -183,9 +172,9 @@ describe('user data', () => {
         const remote = memory(JSON.stringify({ favorites: [{ id: 'a', lat: 1, lon: 2 }], updated: 5 }));
         const store = new UserStore(local, async () => remote);
         expect((await store.load()).favorites).toHaveLength(1);
-        await store.save({ useCalibration: true });
-        expect(parseUserData(remote.value).useCalibration).toBe(true);
-        expect(parseUserData(local.value).useCalibration).toBe(true);
+        await store.save({ favorites: [] });
+        expect(parseUserData(remote.value).favorites).toEqual([]);
+        expect(parseUserData(local.value).favorites).toEqual([]);
         expect(newest(parseUserData(local.value), parseUserData(remote.value)).updated).toBeGreaterThan(5);
     });
 
@@ -195,7 +184,9 @@ describe('user data', () => {
             throw new Error('offline');
         });
         await store.load();
-        await store.save({ useCalibration: true });
-        expect(parseUserData(local.value).useCalibration).toBe(true);
+        await store.save({
+            favorites: [{ id: 'a', name: 'A', lat: 1, lon: 2, site: { altitude: null, aspect: 'none' } }],
+        });
+        expect(parseUserData(local.value).favorites).toHaveLength(1);
     });
 });

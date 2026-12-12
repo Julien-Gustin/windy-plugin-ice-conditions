@@ -45,30 +45,23 @@
         on:remove={e => removeFavorite(e.detail)}
     />
 
-    {#if loading}<div class="status">{t.app.loading}</div>{/if}
+    {#if loading && !result}<div class="status">{t.app.loading}</div>{/if}
     {#if error}<div class="status error">{error}</div>{/if}
 
-    {#if result && data && shown && !loading}
-        <ScoreCard {t} {result} />
-        <CompareCard {t} status={compareStatus} result={modelAgreement} />
-        <TodayCard {t} {result} {best} />
-        <BulletinCard {t} bulletin={buildBulletin(shown)} report={buildReport(shown)} />
-        <ChartCard {t} data={shown} {result} bind:pastDays bind:forecastDays on:range={clampRange} />
-        <IceTypeCard {t} pattern={result.pattern} />
-        <AvalancheCard {t} avalanche={result.avalanche} />
-        <AdviceCard {t} {result} />
+    <!-- Cards stay in place while reloading (dimmed), so the panel keeps its scroll position. -->
+    {#if result && data && shown}
+        <div class="results" class:stale={loading}>
+            <ScoreCard {t} {result} />
+            <CompareCard {t} status={compareStatus} result={modelAgreement} />
+            <TodayCard {t} {result} {best} />
+            <BulletinCard {t} bulletin={buildBulletin(shown)} report={buildReport(shown)} />
+            <ChartCard {t} data={shown} {result} bind:pastDays bind:forecastDays on:range={clampRange} />
+            <IceTypeCard {t} pattern={result.pattern} />
+            <AvalancheCard {t} avalanche={result.avalanche} />
+            <AdviceCard {t} {result} />
+            <ColorsCard {t} />
+        </div>
     {/if}
-    <FieldCard
-        {t}
-        observations={user.observations}
-        {calibration}
-        useCalibration={user.useCalibration}
-        canReport={!!result && !loading}
-        on:save={e => addObservation(e.detail.ice, e.detail.note)}
-        on:remove={e => save({ observations: user.observations.filter(o => o.id !== e.detail) })}
-        on:calibrate={e => save({ useCalibration: e.detail })}
-    />
-    {#if result && !loading}<ColorsCard {t} />{/if}
 </section>
 
 <script lang="ts">
@@ -85,11 +78,10 @@
     import { IceMapLayer, type LayerStatus } from './map/ice-layer';
     import { bestWindow } from './scoring/best-window';
     import { buildBulletin } from './scoring/bulletin';
-    import { calibrate, type ObservedIce } from './scoring/calibration';
     import { agreement, comparisonModels } from './scoring/compare';
     import { scoreIce } from './scoring/ice-scoring';
     import { buildReport } from './scoring/report';
-    import { requestWindow, withFullPotential } from './scoring/scoring-config';
+    import { requestWindow, scoringConfig } from './scoring/scoring-config';
     import { applySite, DEFAULT_SITE } from './site/site';
     import { EMPTY, localBackend, newId, UserStore, type Favorite, type UserData } from './storage/user-data';
     import { windyBackend } from './storage/windy-backend';
@@ -111,7 +103,6 @@
     import ColorsCard from './ui/components/ColorsCard.svelte';
     import CompareCard from './ui/components/CompareCard.svelte';
     import FavoritesCard from './ui/components/FavoritesCard.svelte';
-    import FieldCard from './ui/components/FieldCard.svelte';
     import IceTypeCard from './ui/components/IceTypeCard.svelte';
     import ScoreCard from './ui/components/ScoreCard.svelte';
     import SettingsCard from './ui/components/SettingsCard.svelte';
@@ -136,6 +127,7 @@
     let raw: Forecast | null = null;
     let marker: L.Marker | null = null;
 
+    const cfg = scoringConfig;
     const store = new UserStore(localBackend(`${name}:data`), () => windyBackend(name));
     let user: UserData = { ...EMPTY };
     let activeFavId: string | null = null;
@@ -159,8 +151,6 @@
 
     // ── Derived ──────────────────────────────────────────────────────────────
     $: t = dictionaries[lang];
-    $: calibration = calibrate(user.observations);
-    $: cfg = withFullPotential(user.useCalibration && calibration.status === 'ready' ? calibration.value : null);
     $: data = raw ? applySite(raw, site) : null;
     $: result = data ? scoreIce(data, cfg) : null;
     $: best = data ? bestWindow(data, cfg) : null;
@@ -204,18 +194,22 @@
     };
 
     // ── Weather ──────────────────────────────────────────────────────────────
-    async function load(force: boolean) {
+    /** Days of data held by `raw`, to reload only when a longer displayed range needs more. */
+    let loaded = requestWindow(pastDays, forecastDays);
+
+    async function load(force: boolean, rangeOnly = false) {
         if (!loc) return;
         const at = loc;
+        const window = requestWindow(pastDays, forecastDays);
         loading = true;
         error = '';
-        compareRaw = [];
         try {
             if (force) clearWeatherCache();
-            const forecast = await fetchWeather(at.lat, at.lon, { ...requestWindow(pastDays, forecastDays), model });
+            const forecast = await fetchWeather(at.lat, at.lon, { ...window, model });
             if (at !== loc) return; // another location was picked meanwhile
             raw = forecast;
-            void compare(at, forecast.model);
+            loaded = window;
+            if (!rangeOnly) void compare(at, forecast.model);
         } catch (e) {
             raw = null;
             error = errorMessage(e);
@@ -227,6 +221,7 @@
     /** Same location with other models, for the reliability estimate. */
     async function compare(at: LatLon, used: string) {
         compareStatus = 'loading';
+        compareRaw = [];
         const runs = await Promise.all(
             comparisonModels(used).map(m =>
                 fetchWeather(at.lat, at.lon, { ...requestWindow(pastDays, forecastDays), model: m }).catch(() => null),
@@ -240,7 +235,9 @@
     function clampRange() {
         pastDays = Math.min(14, Math.max(1, Math.round(pastDays) || 3));
         forecastDays = Math.min(10, Math.max(1, Math.round(forecastDays) || 1));
-        load(false); // longer ranges may need more data; cached otherwise
+        const need = requestWindow(pastDays, forecastDays);
+        // The scores always use fixed windows: only a range longer than the data held needs a reload.
+        if (raw && (need.pastDays > loaded.pastDays || need.forecastDays > loaded.forecastDays)) load(false, true);
     }
 
     function onSettingsChange() {
@@ -248,7 +245,7 @@
         if (layerOn) layer.schedule();
     }
 
-    // ── Favourites & field reports ───────────────────────────────────────────
+    // ── Favourites ───────────────────────────────────────────────────────────
     async function save(change: Partial<UserData>) {
         user = await store.save(change);
     }
@@ -295,29 +292,6 @@
             }
         };
         await Promise.all([worker(), worker()]);
-    }
-
-    function addObservation(ice: ObservedIce, note: string) {
-        if (!result || !data || !loc) return;
-        const fav = user.favorites.find(f => f.id === activeFavId);
-        save({
-            observations: [
-                ...user.observations,
-                {
-                    id: newId(),
-                    date: data.nowIso.slice(0, 10),
-                    lat: loc.lat,
-                    lon: loc.lon,
-                    name: fav?.name,
-                    ice,
-                    note: note || undefined,
-                    freezingPotential: result.details.formation.freezingPotential,
-                    overall: result.overall,
-                    pattern: result.pattern,
-                    model: data.model,
-                },
-            ],
-        });
     }
 
     // ── Windy integration ────────────────────────────────────────────────────
@@ -384,6 +358,13 @@
                 opacity: 1;
                 font-weight: 600;
             }
+        }
+    }
+    .results {
+        transition: opacity 0.2s;
+        &.stale {
+            opacity: 0.5;
+            pointer-events: none;
         }
     }
     .status {

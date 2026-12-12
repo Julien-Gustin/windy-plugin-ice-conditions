@@ -9,6 +9,8 @@ export interface HourlySeries {
     snowfall?: (number | null)[];
     wind?: (number | null)[];
     gust?: (number | null)[];
+    /** Direction the wind comes FROM, degrees (0 = north, 90 = east). */
+    windDir?: (number | null)[];
     snowDepth?: (number | null)[];
     /** Cloud cover (%) and relative humidity (%), used for the radiative-cooling estimate. */
     cloud?: (number | null)[];
@@ -83,6 +85,8 @@ export interface WeatherReport {
     /** Max wind / gust (km/h) over the next 48 h. */
     maxWindKmh: number;
     maxGustKmh: number;
+    /** Direction (°, from) at the hour of the max wind; null without data. */
+    maxWindDir: number | null;
     /** Modelled snow depth now, cm (null if unavailable). */
     snowDepthCm: number | null;
     hasPrecipData: boolean;

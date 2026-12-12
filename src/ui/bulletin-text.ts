@@ -1,5 +1,6 @@
 import { fill, num, type Dict } from '../i18n';
 import type { Bulletin, PeriodSummary, TodaySummary } from '../scoring/bulletin';
+import { compassIndex } from '../utils/series';
 
 /** Wind (km/h, max of wind and gusts) under which it is "calm", and from which it is "strong". */
 const CALM_KMH = 15;
@@ -22,11 +23,12 @@ const range = (t: Dict, min: number, max: number) => fill(t.bulletin.range, { mi
 function today(t: Dict, d: TodaySummary): string {
     const b = t.bulletin;
     const wind = Math.max(d.windMax, d.gustMax);
+    const values = { v: num(t, wind), d: d.windDir === null ? '' : `, ${b.compass[compassIndex(d.windDir)]}` };
     const windText =
         wind >= STRONG_KMH
-            ? fill(b.wind.strong, { v: num(t, wind) })
+            ? fill(b.wind.strong, values)
             : wind >= CALM_KMH
-              ? fill(b.wind.moderate, { v: num(t, wind) })
+              ? fill(b.wind.moderate, values)
               : b.wind.calm;
     const sky =
         d.cloud === null

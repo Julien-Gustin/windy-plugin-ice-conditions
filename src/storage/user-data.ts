@@ -1,4 +1,3 @@
-import type { Observation } from '../scoring/calibration';
 import type { Site } from '../types/weather';
 
 export interface Favorite {
@@ -12,14 +11,11 @@ export interface Favorite {
 /** Everything the plugin keeps for the user, stored as one JSON value. */
 export interface UserData {
     favorites: Favorite[];
-    observations: Observation[];
-    /** Use the threshold calibrated from the observations. */
-    useCalibration: boolean;
     /** Last change, ms since 1970: the newest copy wins when syncing. */
     updated: number;
 }
 
-export const EMPTY: UserData = { favorites: [], observations: [], useCalibration: false, updated: 0 };
+export const EMPTY: UserData = { favorites: [], updated: 0 };
 
 export const newId = (): string => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -30,10 +26,6 @@ export function parseUserData(raw: string | null | undefined): UserData {
         const v = JSON.parse(raw) as Partial<UserData>;
         return {
             favorites: Array.isArray(v.favorites) ? v.favorites.filter(f => f && typeof f.lat === 'number') : [],
-            observations: Array.isArray(v.observations)
-                ? v.observations.filter(o => o && typeof o.date === 'string')
-                : [],
-            useCalibration: v.useCalibration === true,
             updated: typeof v.updated === 'number' ? v.updated : 0,
         };
     } catch {
@@ -56,7 +48,7 @@ export const localBackend = (key: string, storage: Storage = localStorage): Back
 });
 
 /**
- * Local copy (always) + remote copy (Windy account, when logged in) so favourites and field reports follow
+ * Local copy (always) + remote copy (Windy account, when logged in) so favourites follow
  * the user to every device. Remote failures never block the plugin.
  */
 export class UserStore {

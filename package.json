@@ -10,7 +10,8 @@
         "test": "vitest run",
         "check": "tsc --noEmit -p tsconfig.json && svelte-check --tsconfig ./tsconfig.json --threshold warning",
         "format": "prettier --write \"src/**/*.{ts,svelte}\" \"tests/**/*.ts\"",
-        "format:check": "prettier --check \"src/**/*.{ts,svelte}\" \"tests/**/*.ts\""
+        "format:check": "prettier --check \"src/**/*.{ts,svelte}\" \"tests/**/*.ts\"",
+        "publish:windy": "bash scripts/publish.sh"
     },
     "keywords": [
         "windy",

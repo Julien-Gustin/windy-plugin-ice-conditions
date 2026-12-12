@@ -172,16 +172,9 @@ export const scoringConfig = {
         highSpread: 10,
         mediumSpread: 25,
     },
-
-    /** Calibration of fullFreezingPotential from the user's field observations. */
-    calibration: { minGood: 3, min: 40, max: 400 },
 };
 
 export type ScoringConfig = typeof scoringConfig;
-
-/** Copy of the config with a personal freezing-potential threshold (from field observations). */
-export const withFullPotential = (value: number | null, cfg: ScoringConfig = scoringConfig): ScoringConfig =>
-    value === null ? cfg : { ...cfg, formation: { ...cfg.formation, fullFreezingPotential: value } };
 
 /**
  * Days to request so that the fixed analysis windows are always covered, whatever range the user displays.

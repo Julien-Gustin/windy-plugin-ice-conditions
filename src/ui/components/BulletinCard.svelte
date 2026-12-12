@@ -13,7 +13,15 @@
                 >{value(report.rainNextMm, report.hasPrecipData, 1)}</td
             ></tr
         >
-        <tr><td>💨 {t.bulletin.table.wind}</td><td>–</td><td>{value(report.maxWindKmh, report.hasWindData, 0)}</td></tr>
+        <tr
+            ><td>💨 {t.bulletin.table.wind}</td><td>–</td><td
+                >{value(report.maxWindKmh, report.hasWindData, 0)}{#if report.hasWindData && report.maxWindDir !== null}
+                    <span class="dir" title="{Math.round(report.maxWindDir)}°"
+                        ><i style:transform="rotate({report.maxWindDir + 180}deg)">↑</i>
+                        {t.bulletin.compass[compassIndex(report.maxWindDir)]}</span
+                    >{/if}</td
+            ></tr
+        >
         <tr><td>💨 {t.bulletin.table.gust}</td><td>–</td><td>{value(report.maxGustKmh, report.hasWindData, 0)}</td></tr>
         <tr
             ><td>⛄ {t.bulletin.table.depth}</td><td colspan="2"
@@ -28,6 +36,7 @@
     import { num, type Dict } from '../../i18n';
     import type { Bulletin } from '../../scoring/bulletin';
     import type { WeatherReport } from '../../types/weather';
+    import { compassIndex } from '../../utils/series';
     import { bulletinLines } from '../bulletin-text';
 
     export let t: Dict;
@@ -39,6 +48,15 @@
 </script>
 
 <style lang="less">
+    /* Arrow points where the wind blows to. */
+    .dir {
+        margin-left: 4px;
+        opacity: 0.85;
+        i {
+            display: inline-block;
+            font-style: normal;
+        }
+    }
     .line {
         margin: 0 0 6px;
         font-size: 13px;

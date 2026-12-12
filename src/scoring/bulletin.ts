@@ -1,5 +1,5 @@
 import type { DayStats, Forecast } from '../types/weather';
-import { mean, todayOf } from '../utils/series';
+import { mean, prevailingDirection, todayOf } from '../utils/series';
 import { toDailyStats } from '../utils/temperature';
 
 export type Trend = 'cooling' | 'warming' | 'stable';
@@ -13,6 +13,8 @@ export interface TodaySummary {
     cloud: number | null;
     windMax: number;
     gustMax: number;
+    /** Prevailing direction (°, from) over the day; null without data. */
+    windDir: number | null;
     rainMm: number;
     snowCm: number;
 }
@@ -75,6 +77,10 @@ export function buildBulletin(data: Forecast): Bulletin {
             cloud: mean(daytimeCloud),
             windMax: day.maxWind,
             gustMax: day.maxGust,
+            windDir: prevailingDirection(
+                h.time.map((t, i) => (t.slice(0, 10) === today ? (h.wind?.[i] ?? null) : null)),
+                h.windDir ?? [],
+            ),
             rainMm: day.rainMm,
             snowCm: day.snowCm,
         };

@@ -31,6 +31,7 @@ describe('bulletin text', () => {
                 cloud: 10,
                 windMax: 40,
                 gustMax: 55,
+                windDir: 310,
                 rainMm: 0,
                 snowCm: 3,
             },
@@ -38,7 +39,7 @@ describe('bulletin text', () => {
             upcoming: null,
         });
         expect(lines).toEqual([
-            'Aujourd’hui : de -8 à -2 °C, gel 24 h sur 24, ciel dégagé, vent fort (55 km/h), neige 3 cm.',
+            'Aujourd’hui : de -8 à -2 °C, gel 24 h sur 24, ciel dégagé, vent fort (55 km/h, NO), neige 3 cm.',
             '3 derniers jours : de -9 à 2 °C, en refroidissement, pluie 1,3 mm, au-dessus de 0 °C 1 j.',
         ]);
     });

@@ -48,7 +48,7 @@
         <span class="dot hist-dot" />{t.chart.history} <span class="dot fcst-dot" />{t.chart.forecast}
     </div>
     <div class="kpis">
-        <div><span>{t.chart.fddPast}</span><b>{num(t, result.fddHistory, 1)}</b></div>
+        <div><span>{fill(t.chart.fddPast, { n: pastDays })}</span><b>{num(t, displayedPastFdd(data), 1)}</b></div>
         <div><span>{t.chart.fddForecast}</span><b>{num(t, result.fddForecast, 1)}</b></div>
         <div><span>{t.chart.freezingDays}</span><b>{result.consecutiveFreezingDays}</b></div>
     </div>
@@ -57,7 +57,8 @@
 <script lang="ts">
     import { createEventDispatcher } from 'svelte';
     import Card from './Card.svelte';
-    import { num, type Dict } from '../../i18n';
+    import { fill, num, type Dict } from '../../i18n';
+    import { displayedPastFdd } from '../display-window';
     import type { ScoreResult } from '../../types/scoring';
     import type { Forecast } from '../../types/weather';
     import { buildChart } from '../chart';

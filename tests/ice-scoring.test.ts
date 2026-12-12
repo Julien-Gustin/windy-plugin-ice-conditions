@@ -35,7 +35,7 @@ describe('scoring scenarios', () => {
         expect(r.overall).toBeGreaterThan(75);
         expect(r.pattern).toBe('cold-stable');
         expect(r.thawRisk).toBeLessThan(10);
-        expect(r.consecutiveFreezingDays).toBeGreaterThanOrEqual(4);
+        expect(r.consecutiveFreezingDays).toBe(3); // completed days only
     });
     it('alternating freeze/thaw → mediocre', () => {
         const r = scoreIce(make(rep(0.5, 5, 10), 3));

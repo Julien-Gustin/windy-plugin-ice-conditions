@@ -33,3 +33,23 @@ export function nowIndex(data: Forecast): number {
 
 /** Local date (YYYY-MM-DD) of "now" at the location. */
 export const todayOf = (data: Forecast): string => data.nowIso.slice(0, 10);
+
+/** 8-point compass sector (0 = N, 1 = NE … 7 = NW) of a direction in degrees. */
+export const compassIndex = (deg: number): number => Math.round((((deg % 360) + 360) % 360) / 45) % 8;
+
+/**
+ * Prevailing wind direction (°): vector mean weighted by speed, so 350° and 10° average to 0°, not 180°.
+ * Null without direction data or when the wind is calm.
+ */
+export function prevailingDirection(speeds: (number | null)[], dirs: (number | null)[]): number | null {
+    let x = 0;
+    let y = 0;
+    dirs.forEach((d, i) => {
+        const v = speeds[i];
+        if (typeof d !== 'number' || typeof v !== 'number') return;
+        x += v * Math.sin((d * Math.PI) / 180);
+        y += v * Math.cos((d * Math.PI) / 180);
+    });
+    if (Math.hypot(x, y) < 1e-6) return null;
+    return ((Math.atan2(x, y) * 180) / Math.PI + 360) % 360;
+}

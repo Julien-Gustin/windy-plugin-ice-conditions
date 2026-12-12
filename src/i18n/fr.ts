@@ -252,6 +252,11 @@ export const fr: Dict = {
         credit: 'Inspiré de l’organigramme DeBruin et des conseils de Lacrux (P. von Känel).',
     },
     mobile: {
+        expand: 'Agrandir',
+        shrink: 'Réduire',
+        pick: 'Choisir sur la carte',
+        picking: 'Touchez la carte',
+        cancel: 'Annuler',
         hint: 'Touchez la carte pour choisir une cascade, ou cherchez un lieu plus bas.',
         ice: 'Glace',
         weather: 'Météo',

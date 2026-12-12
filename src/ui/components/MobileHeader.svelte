@@ -22,7 +22,7 @@
     {:else if loading && !result}
         <p class="hint">{t.app.loading}</p>
     {:else if result}
-        <button class="summary" class:stale={loading} on:click={() => dispatch('toggle')}>
+        <button class="summary" class:stale={loading} on:click={() => dispatch(expanded ? 'shrink' : 'expand')}>
             <span class="chip" style:--c={scoreColor(result.overall)}>
                 <small>{t.mobile.ice}</small><b>{result.overall}</b>
             </span>
@@ -38,7 +38,6 @@
                     >
                 </span>
             {/if}
-            <span class="more">{expanded ? '⌄' : '⌃'}</span>
         </button>
         {#if best}
             <div class="mini" aria-label={t.window.title}>
@@ -55,6 +54,22 @@
             </div>
         {/if}
         <div class="type">{t.iceType.types[result.pattern].icon} {t.iceType.types[result.pattern].name}</div>
+    {/if}
+
+    {#if picking}
+        <div class="picking">
+            <span>👆 {t.mobile.picking}</span>
+            <button class="act" on:click={() => dispatch('expand')}>{t.mobile.cancel}</button>
+        </div>
+    {:else}
+        <div class="actions">
+            {#if expanded}
+                <button class="act" on:click={() => dispatch('pick')}>📍 {t.mobile.pick}</button>
+                <button class="act" on:click={() => dispatch('shrink')}>⌄ {t.mobile.shrink}</button>
+            {:else if loc}
+                <button class="act primary" on:click={() => dispatch('expand')}>⌃ {t.mobile.expand}</button>
+            {/if}
+        </div>
     {/if}
 </header>
 
@@ -73,11 +88,13 @@
     export let elevation: number | null = null;
     export let result: ScoreResult | null;
     export let best: BestWindow | null;
+    /** Waiting for a tap on the map (sheet shrunk on purpose). */
+    export let picking = false;
     export let day: 0 | 1;
     export let loading: boolean;
     export let expanded: boolean;
 
-    const dispatch = createEventDispatcher<{ day: 0 | 1; toggle: void; close: void }>();
+    const dispatch = createEventDispatcher<{ day: 0 | 1; expand: void; shrink: void; pick: void; close: void }>();
 </script>
 
 <style lang="less">
@@ -215,10 +232,37 @@
             }
         }
     }
-    .more {
-        align-self: center;
-        font-size: 18px;
-        padding: 0 4px;
+    .actions,
+    .picking {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+    }
+    .picking {
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 8px;
+        border-radius: 8px;
+        background: rgba(66, 165, 245, 0.18);
+        font-weight: 600;
+    }
+    .act {
+        flex: 1;
+        padding: 8px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.06);
+        color: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        &.primary {
+            background: #1e88e5;
+            border-color: #1e88e5;
+        }
+    }
+    .picking .act {
+        flex: 0 0 auto;
     }
     .type {
         margin-top: 4px;

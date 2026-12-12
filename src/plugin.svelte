@@ -19,7 +19,10 @@
             {loading}
             expanded={sheetOpen}
             on:day={e => pickDay(e.detail)}
-            on:toggle={() => (sheetOpen = !sheetOpen)}
+            {picking}
+            on:expand={() => ((sheetOpen = true), (picking = false))}
+            on:shrink={() => (sheetOpen = false)}
+            on:pick={() => ((sheetOpen = false), (picking = true))}
             on:close={() => bcast.emit('rqstClose', name)}
         />
     {:else}
@@ -198,7 +201,10 @@
     /** Name of the place when it comes from the search or a favourite (map taps only give coordinates). */
     let placeName: string | null = null;
     /** Phones: the bottom sheet is enlarged. */
+    /** Phones: false = header only (map visible), true = whole screen. */
     let sheetOpen = false;
+    /** Phones: shrunk to let the user tap the map; the sheet opens again on the tap. */
+    let picking = false;
     let body: HTMLElement | undefined;
 
     const cfg = scoringConfig;
@@ -410,7 +416,13 @@
         load(false);
     }
 
-    const onClick = (p: LatLon) => setLocation(p);
+    const onClick = (p: LatLon) => {
+        setLocation(p);
+        if (picking) {
+            picking = false;
+            sheetOpen = true;
+        }
+    };
 
     /** From the place search (phones: the plugin covers the map). */
     function goTo(p: LatLon & { name?: string }) {
@@ -503,14 +515,21 @@
     .sheet {
         display: flex;
         flex-direction: column;
-        height: 220px;
-        max-height: 80vh;
+        max-height: 100vh;
+        max-height: 100dvh;
         background: rgba(32, 34, 38, 0.97);
         color: #fff;
         font-size: 13px;
-        transition: height 0.2s;
+        /* Small: the summary header only, the map stays usable above it. */
+        .sheet-body {
+            display: none;
+        }
         &.expanded {
-            height: 72vh;
+            height: 100vh;
+            height: 100dvh;
+            .sheet-body {
+                display: block;
+            }
         }
         &.floating {
             position: fixed;

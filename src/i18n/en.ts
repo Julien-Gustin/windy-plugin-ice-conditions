@@ -251,6 +251,11 @@ export const en: Dict = {
         credit: 'Inspired by the DeBruin flowchart and Lacrux’s advice (P. von Känel).',
     },
     mobile: {
+        expand: 'Expand',
+        shrink: 'Shrink',
+        pick: 'Pick on the map',
+        picking: 'Tap the map',
+        cancel: 'Cancel',
         hint: 'Tap the map to pick an icefall, or search a place below.',
         ice: 'Ice',
         weather: 'Weather',

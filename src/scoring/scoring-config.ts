@@ -100,23 +100,39 @@ export const scoringConfig = {
     /** Dry cold spell → little water, the ice may be dried out. */
     dry: { snowCm: 1, rainMm: 0.5 },
 
-    /** Score of today's conditions. */
+    /**
+     * Weather for the climbers on the chosen day (daylight hours): 100 minus penalties.
+     * Wind chill: Environment Canada index; frostbite of exposed skin within 10-30 min from −28, within
+     * 5-10 min from −40. Wind: Beaufort 6 (≥ 39 km/h, strong breeze) and 8 (≥ 62 km/h, gale).
+     */
     today: {
-        warmPerDegree: 12, // −pts per °C of daily max above 0
-        warmNight: 30, // −pts if the daily min stays above 0
-        rainPerMm: 15, // −pts per mm of rain …
-        rainMax: 60, // … up to this
-        snow: [10, 20], // cm → −snowPts
-        snowPts: [10, 20],
-        wind: [30, 50], // km/h (max of wind and gusts) → −windPts
-        windPts: [8, 15],
-        sunCloudMax: 30, // mean daytime cloud cover (%) under which the sun counts …
-        sunTempMin: -2, // … if the daily max is above this
-        sunPts: 10,
-        brittleMax: -12.2,
-        brittlePts: 15,
-        veryColdMax: -17.8,
-        veryColdPts: 25,
+        rainMinMm: 0.2,
+        rainPerMm: 15,
+        rainMax: 50,
+        /** Snowfall over the day (cm) → points lost. */
+        snowSteps: [
+            [1, 10],
+            [5, 20],
+            [15, 30],
+        ] as [number, number][],
+        /** Gusts count for this share (a gust of 60 ≈ a wind of 45). */
+        gustFactor: 0.75,
+        windSteps: [
+            [25, 5],
+            [39, 15],
+            [62, 35],
+        ] as [number, number][],
+        /** −wind chill (°C) → points lost: biting cold, frostbite in 10-30 min, frostbite in 5-10 min. */
+        chillSteps: [
+            [20, 5],
+            [28, 20],
+            [40, 40],
+        ] as [number, number][],
+        /** Above 0 °C the ice drips and the climbers get wet. */
+        meltPerDegree: 5,
+        meltMax: 25,
+        overcastMin: 90,
+        overcastPts: 5,
     },
 
     /** Weather-based avalanche indicator (NOT the official bulletin). */

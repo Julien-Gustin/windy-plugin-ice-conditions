@@ -38,13 +38,13 @@ export interface ScoreDetails {
     overall: { base: number; cap: number | null; penalty: number };
 }
 
-export type TodayKey = 'cold' | 'warm' | 'warm-night' | 'rain' | 'snow' | 'wind' | 'sun' | 'brittle' | 'very-cold';
+export type TodayKey = 'rain' | 'snow' | 'wind' | 'chill' | 'melt' | 'overcast';
 
-/** Score of today's conditions only (not the history / trend). */
+/** Weather for the climbers on the analysed day (not the state of the ice). */
 export interface TodayScore {
     /** 0-100, null when there is no data for today. */
     score: number | null;
-    /** Contributions in points: first "cold" is the base, others are penalties (negative). */
+    /** Every criterion with its value and the points it removes (0 = fine). */
     factors: { key: TodayKey; value: number; pts: number }[];
     date: string;
 }

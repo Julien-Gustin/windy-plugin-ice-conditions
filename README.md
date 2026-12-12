@@ -13,7 +13,7 @@ A [Windy](https://www.windy.com) plugin that estimates **meteorological ice-clim
 | Ice potential | Score 0–100 with formation, preservation and thaw-risk sub-scores. Each ⓘ shows the formula with the location's own numbers |
 | Model comparison | Same score with 2 other models; the spread gives the reliability |
 | Today / tomorrow | Switch at the top: score, day conditions, bulletin, best window and ice type for today or tomorrow |
-| Today's conditions | Score of the chosen day only, point by point, and the best climbing window (green / orange / red hours; tap an hour for its temperature and cause) |
+| Today's conditions | Weather for the climbers on the chosen day (rain, falling snow, wind, wind chill, dripping ice, overcast), each with a green or red dot and its points, and the best climbing window (green / orange / red hours; tap an hour for its temperature and cause) |
 | Weather bulletin | Sentences for the day, the past range and the coming days, snow, rain, wind (with direction) and snow-depth totals |
 | Likely ice type | 14 types (sorbet, detached, rain-washed, freeze/thaw, fragile after a drastic cooling, brittle, recovering, snow-covered, no ice, …) with their typical temperature curve |
 | Temperature chart | Displayed range (past / forecast days), hourly history and forecast, 0 °C line, FDD indicators |
@@ -79,6 +79,8 @@ Scores are always computed on fixed analysis windows: 30 days of daily means for
 - **Decision aid:** the "Should you go ice climbing?" flowchart (D. DeBruin, 2023). A bail case caps at 20, a conditional case at 45, and each "consider" point removes 5.
 
 **Icefall correction.** The data point's temperature is moved to the icefall's altitude with the standard lapse rate (−0.65 °C per 100 m); rain and snow are re-split when that crosses 0 °C. On E, S and W faces, sunny daylight hours (east: morning, west: afternoon, south: midday) get +2 to +3 °C × (1 − cloud cover) to mimic the sun warming the ice. With a known aspect, today's generic sun penalty is dropped.
+
+**Day conditions.** Weather for the climbers over daylight hours: 100 minus penalties for rain, falling snow, wind (Beaufort 6 / 8), wind chill (Environment Canada index; frostbite within 10–30 min from −28 °C), temperatures above 0 °C (dripping ice) and an overcast sky. The state of the ice is left to the overall score and the ice type.
 
 **Best window.** Hour by hour, on the chosen day (today or tomorrow), on site-corrected temperatures. Ice stable around 0 °C is ductile and favourable, and it becomes brittle below −10 °C ([Weiss et al. 2011, J. Glaciol. 57(203)](https://www.cambridge.org/core/product/BA97B8E2B265C97A5EE9531506CE4F58/core-reader)); direct sun melts the surface ([Gauthier et al. 2013](https://www.cambridge.org/core/journals/journal-of-glaciology/article/ice-cascade-growth-and-decay-a-thermodynamic-approach/271F447D2A799666FAE9A272ECC3D58F)). Ideal: −10 to +0.5 °C, no rain. Marginal: up to +3 °C, below −10 °C, wind ≥ 30 km/h, snow ≥ 1 cm/h, full sun on ice above −3 °C. Avoid: rain, above +3 °C, wind ≥ 50 km/h, cooling ≥ 2 °C/h. The longest run of ideal hours (≥ 2 h) is suggested, else of marginal hours. Wind, snow and sun limits are practical, not from a study.
 

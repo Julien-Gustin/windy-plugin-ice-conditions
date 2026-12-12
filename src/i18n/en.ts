@@ -77,17 +77,14 @@ export const en: Dict = {
     today: {
         title: ['Today’s conditions', 'Tomorrow’s conditions'],
         none: 'No data for this day.',
-        info: 'Looks at the current day only. Base = share of hours below 0 °C. Penalties: 12 pts per °C of max above 0, 30 pts if the min stays > 0, 15 pts per mm of rain (max 60), 10/20 pts for 10/20 cm of snow, 8/15 pts for wind ≥ 30/50 km/h, 10 pts for sun (clear sky), 15/25 pts if max < −12/−18 °C.',
+        info: 'The weather for you, over daylight hours: 100 minus penalties. Rain −15 pts/mm (max 50). Falling snow: 1/5/15 cm → −10/20/30. Wind (gusts count ¾): 25/39/62 km/h → −5/15/35 (Beaufort 6 and 8). Wind chill (Environment Canada index): −20/−28/−40 °C → −5/20/40; frostbite within 10-30 min from −28, within 5-10 min from −40. Above 0 °C it drips: −5 pts/°C (max 25). Overcast ≥ 90 %: −5. The state of the ice is in the ice score and the ice type.',
         factors: {
-            cold: 'Hours below 0 °C: {v} %',
-            warm: 'Max {v} °C (> 0 °C)',
-            'warm-night': 'Min {v} °C (no night frost)',
             rain: 'Rain: {v} mm',
-            snow: 'Fresh snow: {v} cm',
-            wind: 'Wind / gusts: {v} km/h',
-            sun: 'Clear sky ({v} % cloud): sun',
-            brittle: 'Max {v} °C (< −12 °C): brittle ice',
-            'very-cold': 'Max {v} °C (< −18 °C): extreme cold',
+            snow: 'Falling snow: {v} cm',
+            wind: 'Max wind: {v} km/h',
+            chill: 'Coldest wind chill: {v} °C',
+            melt: 'Maximum: {v} °C',
+            overcast: 'Cloud cover: {v} %',
         },
     },
     bulletin: {

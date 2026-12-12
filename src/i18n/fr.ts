@@ -78,17 +78,14 @@ export const fr: Dict = {
     today: {
         title: ['Conditions du jour', 'Conditions de demain'],
         none: 'Pas de données pour ce jour.',
-        info: 'Ne regarde que la journée en cours. Base = part des heures sous 0 °C. On retire : 12 pts par °C de maximum > 0, 30 pts si le minimum reste > 0, 15 pts par mm de pluie (max 60), 10/20 pts pour 10/20 cm de neige, 8/15 pts pour un vent ≥ 30/50 km/h, 10 pts de soleil (ciel dégagé), 15/25 pts si maximum < −12/−18 °C.',
+        info: 'La météo pour vous, sur les heures de jour : 100 moins les pénalités. Pluie −15 pts/mm (max 50). Neige qui tombe : 1/5/15 cm → −10/20/30. Vent (rafales comptées aux ¾) : 25/39/62 km/h → −5/15/35 (Beaufort 6 et 8). Ressenti (indice de refroidissement éolien d’Environnement Canada) : −20/−28/−40 °C → −5/20/40 ; gelures en 10 à 30 min dès −28, en 5 à 10 min dès −40. Au-dessus de 0 °C, ça coule : −5 pts/°C (max 25). Ciel couvert ≥ 90 % : −5. L’état de la glace est dans le score glaciaire et le type de glace.',
         factors: {
-            cold: 'Heures sous 0 °C : {v} %',
-            warm: 'Maximum {v} °C (> 0 °C)',
-            'warm-night': 'Minimum {v} °C (pas de gel nocturne)',
             rain: 'Pluie : {v} mm',
-            snow: 'Neige fraîche : {v} cm',
-            wind: 'Vent / rafales : {v} km/h',
-            sun: 'Ciel dégagé ({v} % de nuages) : soleil',
-            brittle: 'Maximum {v} °C (< −12 °C) : glace cassante',
-            'very-cold': 'Maximum {v} °C (< −18 °C) : froid extrême',
+            snow: 'Neige qui tombe : {v} cm',
+            wind: 'Vent max : {v} km/h',
+            chill: 'Ressenti le plus froid : {v} °C',
+            melt: 'Maximum : {v} °C',
+            overcast: 'Nuages : {v} %',
         },
     },
     bulletin: {

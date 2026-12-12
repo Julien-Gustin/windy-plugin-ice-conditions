@@ -3,7 +3,7 @@ import { decide } from '../src/scoring/decision';
 import { buildReport } from '../src/scoring/report';
 import { avalancheIndicator } from '../src/scoring/avalanche';
 import { scoreIce } from '../src/scoring/ice-scoring';
-import { scoreToday } from '../src/scoring/today';
+import { scoreToday, windChill } from '../src/scoring/today';
 import { buildGrid } from '../src/map/grid';
 import { colorAt, renderRaster, sample, smoothGrid } from '../src/map/raster';
 import { fetchWeather, fetchWeatherGrid, setRetryDelays } from '../src/weather/open-meteo-client';
@@ -261,30 +261,45 @@ describe('auto model', () => {
     });
 });
 
-describe("today's conditions score", () => {
-    it('cold dry calm day scores high; rain, warmth, wind and snow lower it', () => {
+describe("today's conditions score (weather for the climbers)", () => {
+    it('a dry calm day scores high; rain, wind and falling snow lower it', () => {
         const good = scoreToday(make(cold));
         expect(good.score).toBeGreaterThan(90);
+        expect(good.factors.every(f => f.pts === 0 || f.key === 'overcast')).toBe(true);
         const rain = scoreToday(make(cold, {}, a => (a.rain[idx(2, 14)] = 3)));
         expect(rain.score!).toBeLessThan(good.score! - 30);
-        expect(rain.factors.map(f => f.key)).toContain('rain');
         const windy = scoreToday(
             make(cold, {}, a => {
-                a.wind[idx(2, 10)] = 60;
-                a.snowfall[idx(2, 8)] = 12;
+                a.wind[idx(2, 10)] = 70;
+                a.snowfall[idx(2, 9)] = 12;
             }),
         );
-        expect(windy.factors.map(f => f.key)).toEqual(expect.arrayContaining(['wind', 'snow']));
-        const warm = scoreToday(make((d, h) => (d === 2 ? 4 : -8)));
-        expect(warm.score!).toBeLessThan(60);
+        const lost = (key: string) => windy.factors.find(f => f.key === key)!.pts;
+        expect(lost('wind')).toBeLessThan(0);
+        expect(lost('snow')).toBeLessThan(0);
+        expect(windy.score!).toBeLessThan(60);
     });
-    it('extreme cold is penalised; no data → null', () => {
-        expect(scoreToday(make(() => -20)).factors.map(f => f.key)).toEqual(
-            expect.arrayContaining(['brittle', 'very-cold']),
+    it('penalises a frostbite wind chill, and dripping ice above 0 °C', () => {
+        const chill = scoreToday(
+            make(
+                () => -20,
+                {},
+                a => a.wind.fill(30),
+            ),
         );
+        expect(chill.factors.find(f => f.key === 'chill')!.value).toBeLessThan(-28);
+        expect(chill.factors.find(f => f.key === 'chill')!.pts).toBeLessThanOrEqual(-20);
+        const warm = scoreToday(make((d, h) => (d === 2 ? 4 : -8)));
+        expect(warm.factors.find(f => f.key === 'melt')!.pts).toBeLessThan(0);
+    });
+    it('no data → null', () => {
         const f = make(cold);
         f.nowIso = '2027-01-01T12:00';
         expect(scoreToday(f).score).toBeNull();
+    });
+    it('matches the Environment Canada wind chill table', () => {
+        expect(windChill(-20, 30)).toBeCloseTo(-32.6, 0);
+        expect(windChill(-10, 2)).toBe(-10);
     });
     it('is exposed on the global result and independent of the history', () => {
         const a = scoreIce(make(cold));

@@ -20,8 +20,9 @@
         <ul>
             {#each result.today.factors as factor}
                 <li>
-                    <span>{fill(t.today.factors[factor.key], { v: format(factor.value) })}</span>
-                    <b class:neg={factor.pts < 0}>{factor.pts > 0 ? '+' : ''}{Math.round(factor.pts)}</b>
+                    <span class="dot" class:neg={factor.pts < 0} />
+                    <span class="txt">{fill(t.today.factors[factor.key], { v: format(factor.value) })}</span>
+                    <b class:neg={factor.pts < 0}>{factor.pts < 0 ? Math.round(factor.pts) : '✓'}</b>
                 </li>
             {/each}
         </ul>
@@ -98,5 +99,19 @@
     }
     b.neg {
         color: #ef5350;
+    }
+    .dot {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #66bb6a;
+        align-self: center;
+        &.neg {
+            background: #ef5350;
+        }
+    }
+    .txt {
+        flex: 1;
     }
 </style>

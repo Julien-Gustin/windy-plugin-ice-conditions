@@ -1,5 +1,4 @@
 <Card title={`📋 ${t.bulletin.title} · ${t.app.days[day]}`} info={t.bulletin.info}>
-    {#if best}<WindowStrip {t} w={best} />{/if}
     {#each lines as line}<p class="line">{line}</p>{/each}
 
     <table>
@@ -34,8 +33,6 @@
 
 <script lang="ts">
     import Card from './Card.svelte';
-    import WindowStrip from './WindowStrip.svelte';
-    import type { BestWindow } from '../../scoring/best-window';
     import { num, type Dict } from '../../i18n';
     import type { Bulletin } from '../../scoring/bulletin';
     import type { WeatherReport } from '../../types/weather';
@@ -46,7 +43,6 @@
     export let bulletin: Bulletin;
     export let report: WeatherReport;
     export let day: 0 | 1 = 0;
-    export let best: BestWindow | null = null;
 
     $: lines = bulletinLines(t, bulletin, day);
     const value = (v: number, available: boolean, digits: number) => (available ? num(t, v, digits) : t.app.noData);

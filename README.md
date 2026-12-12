@@ -13,8 +13,8 @@ A [Windy](https://www.windy.com) plugin that estimates **meteorological ice-clim
 | Ice potential | Score 0–100 with formation, preservation and thaw-risk sub-scores. Each ⓘ shows the formula with the location's own numbers |
 | Model comparison | Same score with 2 other models; the spread gives the reliability |
 | Today / tomorrow | Switch at the top: score, day conditions, bulletin, best window and ice type for today or tomorrow |
-| Today's conditions | Score of the chosen day only, point by point |
-| Weather bulletin | Best window (hour strip with the cause of each bad hour), sentences for the day, the past range and the coming days, snow, rain, wind (with direction) and snow-depth totals |
+| Today's conditions | Score of the chosen day only, point by point, and the best climbing window (green / orange / red hours; tap an hour for its temperature and cause) |
+| Weather bulletin | Sentences for the day, the past range and the coming days, snow, rain, wind (with direction) and snow-depth totals |
 | Likely ice type | 14 types (sorbet, detached, rain-washed, freeze/thaw, fragile after a drastic cooling, brittle, recovering, snow-covered, no ice, …) with their typical temperature curve |
 | Temperature chart | Displayed range (past / forecast days), hourly history and forecast, 0 °C line, FDD indicators |
 | Avalanche indicator | 1–4 from model snow, wind and rain-on-snow, with a link to the official bulletin |

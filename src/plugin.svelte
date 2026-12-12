@@ -62,8 +62,8 @@
         <div class="results" class:stale={loading}>
             <ScoreCard {t} {result} {day} />
             <CompareCard {t} status={compareStatus} result={modelAgreement} />
-            <TodayCard {t} {result} {day} />
-            <BulletinCard {t} bulletin={buildBulletin(dayShown)} report={buildReport(dayShown)} {day} {best} />
+            <TodayCard {t} {result} {day} {best} />
+            <BulletinCard {t} bulletin={buildBulletin(dayShown)} report={buildReport(dayShown)} {day} />
             <IceTypeCard {t} pattern={result.pattern} cooling={result.cooling} {day} />
             <ChartCard {t} data={shown} result={baseResult} bind:pastDays bind:forecastDays on:range={clampRange} />
             <AvalancheCard {t} avalanche={result.avalanche} />

@@ -297,7 +297,7 @@ export const en: Dict = {
     },
     window: {
         title: 'Best window',
-        info: 'Ideal: −10 to +0.5 °C (corrected temperature), no rain; ice stable around 0 °C is ductile and favourable, it becomes brittle below −10 °C (Weiss et al. 2011, J. Glaciol.). Marginal: up to +3 °C (wet ice), below −10 °C, wind ≥ 30 km/h, snow ≥ 1 cm/h, or full sun on ice above −3 °C (direct sun melts the surface, Gauthier et al. 2013). Avoid: rain, above +3 °C, wind ≥ 50 km/h, and cooling of 2 °C/h or more (a cause of collapses in Weiss et al. 2011). Suggested window: longest run of ideal hours (2 h minimum), otherwise marginal ones. The icon gives the cause.',
+        info: 'Ideal: −10 to +0.5 °C (corrected temperature), no rain; ice stable around 0 °C is ductile and favourable, it becomes brittle below −10 °C (Weiss et al. 2011, J. Glaciol.). Marginal: up to +3 °C (wet ice), below −10 °C, wind ≥ 30 km/h, snow ≥ 1 cm/h, or full sun on ice above −3 °C (direct sun melts the surface, Gauthier et al. 2013). Avoid: rain, above +3 °C, wind ≥ 50 km/h, and cooling of 2 °C/h or more (a cause of collapses in Weiss et al. 2011). Suggested window: longest run of ideal hours (2 h minimum), otherwise marginal ones. Green = ideal, orange = marginal, red = avoid; tap an hour to see its temperature and the cause.',
         hour: '{h}:00',
         temps: '{min} to {max} °C',
         quality: { good: 'Ideal conditions', fair: 'Marginal conditions', none: 'No good window' },

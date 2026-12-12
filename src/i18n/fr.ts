@@ -298,7 +298,7 @@ export const fr: Dict = {
     },
     window: {
         title: 'Meilleur créneau',
-        info: 'Idéal : de −10 à +0,5 °C (température corrigée), sans pluie ; une glace stable autour de 0 °C est ductile et favorable, elle devient cassante sous −10 °C (Weiss et al. 2011, J. Glaciol.). Limite : jusqu’à +3 °C (glace mouillée), sous −10 °C, vent ≥ 30 km/h, neige ≥ 1 cm/h, ou plein soleil sur une glace au-dessus de −3 °C (le soleil direct fait fondre la surface, Gauthier et al. 2013). À éviter : pluie, plus de +3 °C, vent ≥ 50 km/h, et refroidissement de 2 °C/h ou plus (cause d’effondrements selon Weiss et al. 2011). Créneau proposé : plus longue suite d’heures idéales (2 h minimum), sinon limites. L’icône donne la cause.',
+        info: 'Idéal : de −10 à +0,5 °C (température corrigée), sans pluie ; une glace stable autour de 0 °C est ductile et favorable, elle devient cassante sous −10 °C (Weiss et al. 2011, J. Glaciol.). Limite : jusqu’à +3 °C (glace mouillée), sous −10 °C, vent ≥ 30 km/h, neige ≥ 1 cm/h, ou plein soleil sur une glace au-dessus de −3 °C (le soleil direct fait fondre la surface, Gauthier et al. 2013). À éviter : pluie, plus de +3 °C, vent ≥ 50 km/h, et refroidissement de 2 °C/h ou plus (cause d’effondrements selon Weiss et al. 2011). Créneau proposé : plus longue suite d’heures idéales (2 h minimum), sinon limites. Vert = idéal, orange = limite, rouge = à éviter ; touchez une heure pour voir sa température et la cause.',
         hour: '{h} h',
         temps: 'de {min} à {max} °C',
         quality: { good: 'Conditions idéales', fair: 'Conditions limites', none: 'Aucun créneau favorable' },

@@ -26,10 +26,13 @@
             {/each}
         </ul>
     {/if}
+    {#if best}<WindowStrip {t} w={best} />{/if}
 </Card>
 
 <script lang="ts">
     import Card from './Card.svelte';
+    import WindowStrip from './WindowStrip.svelte';
+    import type { BestWindow } from '../../scoring/best-window';
     import { fill, levelIndex, measure, type Dict } from '../../i18n';
     import { scoreColor } from '../../map/grid';
     import type { ScoreResult } from '../../types/scoring';
@@ -38,6 +41,7 @@
     export let result: ScoreResult;
     /** 0 = today, 1 = tomorrow. */
     export let day: 0 | 1 = 0;
+    export let best: BestWindow | null = null;
 
     const format = (v: number) => measure(t, v);
 </script>

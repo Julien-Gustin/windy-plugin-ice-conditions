@@ -20,9 +20,9 @@ Nouveautés : [CHANGELOG.md](CHANGELOG.md) (en anglais).
 
 | Ordinateur | Téléphone |
 |---|---|
-| <img src="docs/screenshots/desktop-fr.png" alt="Le plugin sur ordinateur : heure par heure et cascades favorites classées" width="560"> | <img src="docs/screenshots/phone-small-fr.png" alt="Le plugin sur téléphone : petit résumé en bas de la carte" width="220"> |
+| <img src="docs/screenshots/windy-desktop.png" alt="Le plugin dans Windy sur ordinateur : réglages, heure par heure et cascades favorites classées" width="560"> | <img src="docs/screenshots/phone-small-fr.png" alt="Le plugin sur téléphone : petit résumé en bas de la carte" width="220"> |
 
-<sub>Captures prises sur la page de test du projet, avec un fond OpenStreetMap. Dans Windy, le plugin s’affiche sur la carte de Windy.</sub>
+<sub>Ordinateur : dans Windy (v1.0.23, interface en anglais). Téléphone et gros plans plus bas : page de test du projet, avec un fond OpenStreetMap ; dans Windy, le plugin est identique, sur la carte de Windy.</sub>
 
 ## Sommaire
 
@@ -49,6 +49,10 @@ Le plugin n’est pas encore dans la galerie publique de Windy. En attendant, on
 **Mettre à jour :** Windy garde la version installée et ne la met pas à jour tout seul. Pour mettre à jour, supprimez le plugin, puis installez la nouvelle adresse indiquée en haut de cette page. À faire sur chaque appareil (ordinateur et téléphone).
 
 ## Utiliser le plugin
+
+Un tour du panneau dans Windy, des réglages à la dernière carte (interface en anglais) :
+
+<img src="docs/screenshots/windy-demo.gif" alt="Défilement du panneau du plugin dans Windy : réglages, heure par heure, favoris, scores, comparaison des modèles, jour par jour, type de glace, graphique, avalanche, conseils" width="820">
 
 ### 1. Choisir un lieu
 

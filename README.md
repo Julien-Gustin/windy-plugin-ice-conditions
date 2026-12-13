@@ -20,9 +20,9 @@ What changed: [CHANGELOG.md](CHANGELOG.md).
 
 | Computer | Phone |
 |---|---|
-| <img src="docs/screenshots/desktop-en.png" alt="The plugin on a computer: hour by hour strip and ranked favourite icefalls" width="560"> | <img src="docs/screenshots/phone-small-en.png" alt="The plugin on a phone: small summary at the bottom of the map" width="220"> |
+| <img src="docs/screenshots/windy-desktop.png" alt="The plugin in Windy on a computer: settings, hour by hour strip and ranked favourite icefalls" width="560"> | <img src="docs/screenshots/phone-small-en.png" alt="The plugin on a phone: small summary at the bottom of the map" width="220"> |
 
-<sub>Screenshots from the project's test page, over an OpenStreetMap background. In Windy, the plugin sits over Windy's own map.</sub>
+<sub>Computer: in Windy (v1.0.23). Phone and close-ups below: the project's test page, over an OpenStreetMap background; in Windy the plugin looks the same, over Windy's own map.</sub>
 
 ## Contents
 
@@ -49,6 +49,10 @@ The plugin is not in Windy's public plugin gallery yet. Until it is, install it 
 **Updating:** Windy keeps the version you installed and does not update it by itself. To update, remove the plugin, then install the new address from the top of this page. Do it on each device (computer and phone).
 
 ## How to use
+
+A tour of the panel in Windy, from the settings to the last card:
+
+<img src="docs/screenshots/windy-demo.gif" alt="Scrolling through the plugin panel in Windy: settings, hour by hour, favourites, scores, model comparison, day by day, ice type, chart, avalanche indicator, advice" width="820">
 
 ### 1. Choose a place
 

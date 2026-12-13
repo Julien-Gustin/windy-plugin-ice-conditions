@@ -251,6 +251,7 @@ export const en: Dict = {
         credit: 'Inspired by the DeBruin flowchart and Lacrux’s advice (P. von Känel).',
     },
     mobile: {
+        layer: 'Score map',
         expand: 'Expand',
         shrink: 'Shrink',
         pick: 'Pick on the map',

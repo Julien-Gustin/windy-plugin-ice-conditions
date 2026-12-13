@@ -1,11 +1,11 @@
-<!-- Desktop / tablet: Windy's right pane. Phone: a bottom sheet ('small' layout) under the map, with a summary
-     header and the cards scrolling below; tapping the map updates it. -->
+<!-- Desktop / tablet: Windy's right pane. Phone: a sheet fixed to the bottom of the screen (see floatSheet),
+     small (summary header, map usable) or full screen (all cards). -->
 <section
     class={compact ? 'sheet' : 'plugin__content'}
     class:ice={true}
-    class:expanded={sheetOpen}
-    class:floating={compact && !isMobile}
-    bind:this={root}
+    class:expanded={compact && sheetOpen}
+    use:floatSheet={compact}
+    hidden={!visible}
 >
     {#if compact}
         <MobileHeader
@@ -20,9 +20,12 @@
             expanded={sheetOpen}
             on:day={e => pickDay(e.detail)}
             {picking}
+            {layerOn}
+            layerMessage={layerOn ? layerMessage : ''}
             on:expand={() => ((sheetOpen = true), (picking = false))}
             on:shrink={() => (sheetOpen = false)}
             on:pick={() => ((sheetOpen = false), (picking = true))}
+            on:layer={() => setLayer(!layerOn)}
             on:close={() => bcast.emit('rqstClose', name)}
         />
     {:else}
@@ -67,7 +70,7 @@
             bind:layerOn
             on:change={onSettingsChange}
             on:refresh={() => load(true)}
-            on:layer={() => (layerOn ? layer.enable() : layer.disable())}
+            on:layer={() => setLayer(layerOn)}
             on:site={e => setSite(e.detail)}
         />
 
@@ -112,25 +115,13 @@
     import { getGPSlocation, getMyLatestPos } from '@windy/geolocation';
     import { isMobile } from '@windy/rootScope';
 
-    /**
-     * Bottom-sheet layout: phones, and narrow screens that Windy treats as a tablet (it then uses the desktop
-     * pane, which covers the whole screen; see `uncoverMap`).
-     */
+    /** Bottom-sheet layout: phones, and narrow screens that Windy treats as a tablet. */
     const compact = isMobile || (typeof window !== 'undefined' && window.innerWidth < 600);
-    let root: HTMLElement;
-    let restoreAncestors: (() => void) | null = null;
-
-    /** In Windy's desktop pane on a narrow screen: make its containers see-through so the map stays usable. */
-    function uncoverMap() {
-        const saved: [HTMLElement, string][] = [];
-        for (let el = root?.parentElement; el && el !== document.body; el = el.parentElement) {
-            saved.push([el, el.style.cssText]);
-            el.style.background = 'transparent';
-            el.style.boxShadow = 'none';
-            el.style.pointerEvents = 'none';
-        }
-        restoreAncestors = () => saved.forEach(([el, css]) => (el.style.cssText = css));
-    }
+    import { floatSheet } from './ui/float-sheet';
+    /** The phone sheet lives outside Windy's container: hide it whenever Windy closes the plugin. */
+    let visible = true;
+    const onPluginClosed = (id: string) => id === name && (visible = false);
+    const onPluginOpened = (id: string) => id === name && (visible = true);
     import { setUrl } from '@windy/location';
     import type { LatLon } from '@windy/interfaces';
     import { onDestroy, onMount } from 'svelte';
@@ -255,6 +246,13 @@
     $: (day, layerOn && layer.schedule()); // the map layer follows the today / tomorrow switch
 
     // ── Helpers ──────────────────────────────────────────────────────────────
+    /** Map layer of ice scores, from the settings card or the phone header. */
+    function setLayer(on: boolean) {
+        layerOn = on;
+        if (on) layer.enable();
+        else layer.disable();
+    }
+
     function describeLayer(status: LayerStatus, km: number | null, used: string, d: typeof t): string {
         const s = d.settings;
         if (status === 'zoom') return s.mapZoom;
@@ -452,8 +450,9 @@
         // Phones: the bottom-sheet layout is not always registered for map taps by Windy, so ask for them
         // explicitly; taps outside a listener (topic 'click') would otherwise open Windy's weather picker.
         register(name, 'high');
-        if (compact && !isMobile) uncoverMap();
         singleclick.on(name, onClick);
+        bcast.on('pluginClosed', onPluginClosed);
+        bcast.on('pluginOpened', onPluginOpened);
         store.load().then(d => (user = d));
     });
     onDestroy(() => {
@@ -461,7 +460,8 @@
         marker?.remove();
         singleclick.off(name, onClick);
         release(name, 'high');
-        restoreAncestors?.();
+        bcast.off('pluginClosed', onPluginClosed);
+        bcast.off('pluginOpened', onPluginOpened);
         if (retryTimer) clearInterval(retryTimer);
     });
 </script>
@@ -511,34 +511,36 @@
             font-size: 14px;
         }
     }
-    /* Phone bottom sheet: fixed height (taller when expanded), the cards scroll inside. */
+    /* Fixed to the bottom of the screen, outside of Windy's container (see floatSheet). */
     .sheet {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 10000;
         display: flex;
         flex-direction: column;
         max-height: 100vh;
         max-height: 100dvh;
+        padding-bottom: env(safe-area-inset-bottom);
+        border-radius: 12px 12px 0 0;
         background: rgba(32, 34, 38, 0.97);
+        box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.4);
         color: #fff;
         font-size: 13px;
+        &[hidden] {
+            display: none;
+        }
         /* Small: the summary header only, the map stays usable above it. */
         .sheet-body {
             display: none;
         }
         &.expanded {
-            height: 100vh;
-            height: 100dvh;
+            top: 0;
+            border-radius: 0;
             .sheet-body {
                 display: block;
             }
-        }
-        &.floating {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            z-index: 1000;
-            pointer-events: auto;
-            border-radius: 12px 12px 0 0;
         }
     }
     .sheet-body {

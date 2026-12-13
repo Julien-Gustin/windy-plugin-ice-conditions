@@ -112,6 +112,7 @@ export interface Dict {
         hint: string;
         ice: string;
         weather: string;
+        layer: string;
         expand: string;
         shrink: string;
         pick: string;

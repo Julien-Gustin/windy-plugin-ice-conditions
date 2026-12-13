@@ -8,7 +8,7 @@ A [Windy](https://www.windy.com) plugin that estimates **meteorological ice-clim
 
 | Card | Content |
 |---|---|
-| Phone layout | Bottom sheet under the map (Windy `mobileUI: 'small'`): tap the map, the header shows the place, ice score, weather score, hour strip and ice type. Two sizes: small (header only, map usable) and full screen (all cards). Expand / Shrink buttons; in full screen, “Pick on the map” shrinks the sheet, and the tap on the map opens it again |
+| Phone layout | Sheet fixed to the bottom of the screen, outside of Windy's container (`ui/float-sheet.ts`): tap the map, the header shows the place, ice score, weather score, hour strip and ice type. Two sizes: small (header only, map usable) and full screen (all cards). Expand / Shrink buttons; a “Score map” button turns the map layer on while the sheet is small; in full screen, “Pick on the map” shrinks the sheet, and the tap on the map opens it again |
 | Settings | Place search, coordinates or GPS, clicked location, icefall altitude and aspect, weather model (auto = finest model covering the spot), map layer toggle |
 | Favourite icefalls | Saved icefalls with their overall and today scores, synced with the Windy account |
 | Ice potential | Score 0–100 with formation, preservation and thaw-risk sub-scores. Each ⓘ shows the formula with the location's own numbers |

@@ -66,10 +66,14 @@
             {#if expanded}
                 <button class="act" on:click={() => dispatch('pick')}>📍 {t.mobile.pick}</button>
                 <button class="act" on:click={() => dispatch('shrink')}>⌄ {t.mobile.shrink}</button>
-            {:else if loc}
+            {:else}
+                <button class="act" class:on={layerOn} aria-pressed={layerOn} on:click={() => dispatch('layer')}
+                    >🗺️ {t.mobile.layer}</button
+                >
                 <button class="act primary" on:click={() => dispatch('expand')}>⌃ {t.mobile.expand}</button>
             {/if}
         </div>
+        {#if !expanded && layerMessage}<p class="layer-msg">{layerMessage}</p>{/if}
     {/if}
 </header>
 
@@ -90,11 +94,21 @@
     export let best: BestWindow | null;
     /** Waiting for a tap on the map (sheet shrunk on purpose). */
     export let picking = false;
+    /** Map layer of ice scores (toggled from here when the sheet is small, so the map is visible). */
+    export let layerOn = false;
+    export let layerMessage = '';
     export let day: 0 | 1;
     export let loading: boolean;
     export let expanded: boolean;
 
-    const dispatch = createEventDispatcher<{ day: 0 | 1; expand: void; shrink: void; pick: void; close: void }>();
+    const dispatch = createEventDispatcher<{
+        day: 0 | 1;
+        expand: void;
+        shrink: void;
+        pick: void;
+        layer: void;
+        close: void;
+    }>();
 </script>
 
 <style lang="less">
@@ -260,6 +274,15 @@
             background: #1e88e5;
             border-color: #1e88e5;
         }
+        &.on {
+            background: rgba(102, 187, 106, 0.25);
+            border-color: #66bb6a;
+        }
+    }
+    .layer-msg {
+        margin: 4px 0 0;
+        font-size: 11px;
+        opacity: 0.75;
     }
     .picking .act {
         flex: 0 0 auto;

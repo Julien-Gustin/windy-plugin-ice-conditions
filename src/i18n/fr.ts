@@ -252,6 +252,7 @@ export const fr: Dict = {
         credit: 'Inspiré de l’organigramme DeBruin et des conseils de Lacrux (P. von Känel).',
     },
     mobile: {
+        layer: 'Carte des scores',
         expand: 'Agrandir',
         shrink: 'Réduire',
         pick: 'Choisir sur la carte',

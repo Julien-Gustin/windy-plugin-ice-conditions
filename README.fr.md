@@ -20,7 +20,7 @@ Nouveautés : [CHANGELOG.md](CHANGELOG.md) (en anglais).
 
 | Ordinateur | Téléphone |
 |---|---|
-| <img src="docs/screenshots/windy-desktop.png" alt="Le plugin dans Windy sur ordinateur : réglages, heure par heure et cascades favorites classées" width="560"> | <img src="docs/screenshots/phone-small-fr.png" alt="Le plugin sur téléphone : petit résumé en bas de la carte" width="220"> |
+| <img src="docs/screenshots/windy-desktop.png" alt="Le plugin dans Windy sur ordinateur : scores d’aujourd’hui et demain, lieu et réglages du site, couche des scores et verdict" width="560"> | <img src="docs/screenshots/phone-small-fr.png" alt="Le plugin sur téléphone : petit résumé en bas de la carte" width="220"> |
 
 <sub>Ordinateur : dans Windy (v1.0.23, interface en anglais). Téléphone et gros plans plus bas : page de test du projet, avec un fond OpenStreetMap ; dans Windy, le plugin est identique, sur la carte de Windy.</sub>
 
@@ -50,9 +50,9 @@ Le plugin n’est pas encore dans la galerie publique de Windy. En attendant, on
 
 ## Utiliser le plugin
 
-Un tour du panneau dans Windy, des réglages à la dernière carte (interface en anglais) :
+Un tour du panneau dans Windy : couche des scores, verdict, heure par heure, favoris, chaque onglet, puis demain :
 
-<img src="docs/screenshots/windy-demo.gif" alt="Défilement du panneau du plugin dans Windy : réglages, heure par heure, favoris, scores, comparaison des modèles, jour par jour, type de glace, graphique, avalanche, conseils" width="820">
+<img src="docs/screenshots/windy-demo.gif" alt="Le panneau du plugin dans Windy : couche des scores, verdict, heure par heure, favoris, puis chaque onglet (Aperçu, Glace, Météo, Neige, Modèles) et le passage à demain" width="820">
 
 ### 1. Choisir un lieu
 
@@ -88,6 +88,8 @@ La carte du verdict reste en haut. Sous les favoris, les autres cartes sont rang
 | Météo | Jour par jour | Min / max, pluie, neige et vent par jour, passés et à venir |
 | Neige | Risque d’avalanche (indicateur météo) | Un indicateur météo de 1 à 4, avec le lien vers le bulletin officiel |
 | Modèles | Comparaison des modèles | Les mêmes scores avec d’autres modèles météo. Des scores proches = prévision fiable ; un grand écart = incertain, souvent autour de 0 °C |
+
+<img src="docs/screenshots/windy-tabs.png" alt="L’onglet Météo : courbe de température à 2 m" width="300">
 
 ### 4. Cascades favorites
 

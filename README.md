@@ -20,7 +20,7 @@ What changed: [CHANGELOG.md](CHANGELOG.md).
 
 | Computer | Phone |
 |---|---|
-| <img src="docs/screenshots/windy-desktop.png" alt="The plugin in Windy on a computer: settings, hour by hour strip and ranked favourite icefalls" width="560"> | <img src="docs/screenshots/phone-small-en.png" alt="The plugin on a phone: small summary at the bottom of the map" width="220"> |
+| <img src="docs/screenshots/windy-desktop.png" alt="The plugin in Windy on a computer: today / tomorrow scores, place and site settings, score map, and the verdict" width="560"> | <img src="docs/screenshots/phone-small-en.png" alt="The plugin on a phone: small summary at the bottom of the map" width="220"> |
 
 <sub>Computer: in Windy (v1.0.23). Phone and close-ups below: the project's test page, over an OpenStreetMap background; in Windy the plugin looks the same, over Windy's own map.</sub>
 
@@ -50,9 +50,9 @@ The plugin is not in Windy's public plugin gallery yet. Until it is, install it 
 
 ## How to use
 
-A tour of the panel in Windy, from the settings to the last card:
+A tour of the panel in Windy (French interface): score map, verdict, hour by hour, favourites, each tab, then tomorrow:
 
-<img src="docs/screenshots/windy-demo.gif" alt="Scrolling through the plugin panel in Windy: settings, hour by hour, favourites, scores, model comparison, day by day, ice type, chart, avalanche indicator, advice" width="820">
+<img src="docs/screenshots/windy-demo.gif" alt="The plugin panel in Windy: score map, verdict, hour by hour, favourites, then each detail tab (Overview, Ice, Weather, Snow, Models) and the switch to tomorrow" width="820">
 
 ### 1. Choose a place
 
@@ -88,6 +88,8 @@ The verdict card stays at the top. Below the favourites, the other cards are gro
 | Weather | Day by day | Min / max, rain, snow and wind per day, past and coming |
 | Snow | Avalanche risk (weather indicator) | A 1–4 weather indicator, with a link to the official bulletin |
 | Models | Model comparison | The same scores with other weather models. Close scores mean a reliable forecast; a big gap means uncertain, often around 0 °C |
+
+<img src="docs/screenshots/windy-tabs.png" alt="The Weather tab: 2 m temperature chart" width="300">
 
 ### 4. Favourite icefalls
 

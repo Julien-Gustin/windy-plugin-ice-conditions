@@ -33,6 +33,8 @@ export interface Dict {
         mapLayer: string;
         mapLegend: string;
         mapZoom: string;
+        mapMoved: string;
+        mapAnalyse: string;
         mapLoading: string;
         mapError: string;
         mapLimit: string;

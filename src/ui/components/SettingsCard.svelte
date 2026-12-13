@@ -60,6 +60,8 @@
     </label>
     {#if layerOn}
         <div class="size-xs muted">{layerMessage}</div>
+        {#if canAnalyse}<button class="analyse" on:click={() => dispatch('analyse')}>↻ {t.settings.mapAnalyse}</button
+            >{/if}
         <div class="legend">
             <span style="background:#e53935" /><span style="background:#fb8c00" /><span
                 style="background:#fdd835"
@@ -89,8 +91,9 @@
     export let modelUsed = '';
     export let layerOn: boolean;
     export let layerMessage = '';
+    export let canAnalyse = false;
 
-    const dispatch = createEventDispatcher<{ change: void; refresh: void; layer: void; site: Site }>();
+    const dispatch = createEventDispatcher<{ change: void; refresh: void; layer: void; analyse: void; site: Site }>();
     let siteInfo = false;
 
     function setAltitude(e: Event) {
@@ -111,6 +114,16 @@
 </script>
 
 <style lang="less">
+    .analyse {
+        margin: 6px 0 2px;
+        padding: 6px 12px;
+        border: 0;
+        border-radius: 8px;
+        background: #1e88e5;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+    }
     .muted {
         opacity: 0.65;
     }

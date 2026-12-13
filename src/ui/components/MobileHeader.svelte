@@ -73,7 +73,14 @@
                 <button class="act primary" on:click={() => dispatch('expand')}>⌃ {t.mobile.expand}</button>
             {/if}
         </div>
-        {#if !expanded && layerMessage}<p class="layer-msg">{layerMessage}</p>{/if}
+        {#if !expanded && layerMessage}
+            <div class="layer-msg">
+                <span>{layerMessage}</span>
+                {#if canAnalyse}<button class="act primary" on:click={() => dispatch('analyse')}
+                        >↻ {t.settings.mapAnalyse}</button
+                    >{/if}
+            </div>
+        {/if}
     {/if}
 </header>
 
@@ -97,6 +104,7 @@
     /** Map layer of ice scores (toggled from here when the sheet is small, so the map is visible). */
     export let layerOn = false;
     export let layerMessage = '';
+    export let canAnalyse = false;
     export let day: 0 | 1;
     export let loading: boolean;
     export let expanded: boolean;
@@ -107,6 +115,7 @@
         shrink: void;
         pick: void;
         layer: void;
+        analyse: void;
         close: void;
     }>();
 </script>
@@ -280,9 +289,18 @@
         }
     }
     .layer-msg {
-        margin: 4px 0 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
         font-size: 11px;
-        opacity: 0.75;
+        span {
+            flex: 1;
+            opacity: 0.75;
+        }
+        .act {
+            flex: 0 0 auto;
+        }
     }
     .picking .act {
         flex: 0 0 auto;

@@ -22,7 +22,9 @@
             {picking}
             {layerOn}
             layerMessage={layerOn ? layerMessage : ''}
-            on:expand={() => ((sheetOpen = true), (picking = false))}
+            canAnalyse={layerOn && canAnalyse}
+            on:analyse={layer.analyse}
+            on:expand={openSheet}
             on:shrink={() => (sheetOpen = false)}
             on:pick={() => ((sheetOpen = false), (picking = true))}
             on:layer={() => setLayer(!layerOn)}
@@ -36,7 +38,7 @@
             on:click={backToMenu}
             on:keydown={e => e.key === 'Enter' && backToMenu()}
         >
-            🧊 {t.app.title}
+            🧊 {t.app.title} <small class="ver">v{config.version}</small>
         </div>
     {/if}
 
@@ -66,6 +68,8 @@
             models={WEATHER_MODELS}
             modelUsed={data?.model ?? ''}
             {layerMessage}
+            canAnalyse={layerOn && canAnalyse}
+            on:analyse={layer.analyse}
             bind:model
             bind:layerOn
             on:change={onSettingsChange}
@@ -124,7 +128,7 @@
     const onPluginOpened = (id: string) => id === name && (visible = true);
     import { setUrl } from '@windy/location';
     import type { LatLon } from '@windy/interfaces';
-    import { onDestroy, onMount } from 'svelte';
+    import { onDestroy, onMount, tick } from 'svelte';
 
     import config from './pluginConfig';
     import { dictionaries, detectLang, fill, type Lang } from './i18n';
@@ -212,7 +216,7 @@
     let layerResolutionKm: number | null = null;
     let layerModel = '';
     const layer = new IceMapLayer(
-        () => ({ pastDays, forecastDays, model, cfg, day }),
+        () => ({ model, cfg, day }),
         (status, resolutionKm, usedModel) => {
             layerStatus = status;
             if (resolutionKm !== undefined) layerResolutionKm = resolutionKm;
@@ -241,6 +245,8 @@
                   ...compareRaw.map(f => ({ model: f.model, result: scoreIce(atDay(applySite(f, site), day), cfg) })),
               ])
             : null;
+    /** A new analysis is worth offering: the map moved, or the last one failed. */
+    $: canAnalyse = layerStatus === 'moved' || layerStatus === 'limit' || layerStatus === 'error';
     $: layerMessage = describeLayer(layerStatus, layerResolutionKm, layerModel, t);
     $: scoreFavorites(user.favorites, cfg, day);
     $: (day, layerOn && layer.schedule()); // the map layer follows the today / tomorrow switch
@@ -257,6 +263,7 @@
         const s = d.settings;
         if (status === 'zoom') return s.mapZoom;
         if (status === 'loading') return s.mapLoading;
+        if (status === 'moved') return s.mapMoved;
         if (status === 'limit') return s.mapLimit;
         if (status === 'error') return s.mapError;
         const parts = [s.mapLegend];
@@ -414,12 +421,17 @@
         load(false);
     }
 
+    /** Phones: full screen, from the top of the cards (the body is hidden while the sheet is small). */
+    async function openSheet() {
+        picking = false;
+        sheetOpen = true;
+        await tick();
+        body?.scrollTo({ top: 0 });
+    }
+
     const onClick = (p: LatLon) => {
         setLocation(p);
-        if (picking) {
-            picking = false;
-            sheetOpen = true;
-        }
+        if (picking) void openSheet();
     };
 
     /** From the place search (phones: the plugin covers the map). */
@@ -467,6 +479,11 @@
 </script>
 
 <style lang="less">
+    .ver {
+        font-size: 11px;
+        font-weight: 400;
+        opacity: 0.5;
+    }
     .ice {
         padding-bottom: 24px;
         :global(.muted) {

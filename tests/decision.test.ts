@@ -166,6 +166,13 @@ describe('map grid', () => {
         const { step } = buildGrid({ south: 45.9, west: 6.8, north: 46.0, east: 6.95 });
         expect(step).toBeLessThanOrEqual(0.02);
     });
+    it('keeps a 64-point analysis under the rate limit and refines it when zooming in', () => {
+        const valley = buildGrid({ south: 45.7, west: 6.5, north: 46.2, east: 7.3 }, 64); // phone, zoom ≈ 10
+        const cirque = buildGrid({ south: 45.9, west: 6.85, north: 45.96, east: 6.95 }, 64); // zoom ≈ 13
+        expect(valley.cells.length).toBeLessThanOrEqual(64);
+        expect(cirque.cells.length).toBeLessThanOrEqual(64);
+        expect(cirque.step).toBeLessThan(valley.step);
+    });
     it('empty for degenerate bounds', () => {
         expect(buildGrid({ south: 1, west: 1, north: 1, east: 2 }).cells).toHaveLength(0);
     });

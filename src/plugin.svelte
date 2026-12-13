@@ -78,6 +78,9 @@
             on:site={e => setSite(e.detail)}
         />
 
+        <!-- Desktop: the hour by hour strip right under the place, visible without scrolling (phones have it in the header). -->
+        {#if !compact && best && result}<Card><WindowStrip {t} w={best} /></Card>{/if}
+
         <FavoritesCard
             {t}
             favorites={user.favorites}
@@ -99,8 +102,8 @@
         {#if result && baseResult && shown && dayShown}
             <div class="results" class:stale={loading}>
                 <ScoreCard {t} {result} {day} />
+                <TodayCard {t} {result} {day} best={compact ? best : null} />
                 <CompareCard {t} status={compareStatus} result={modelAgreement} />
-                <TodayCard {t} {result} {day} {best} />
                 <DaysCard {t} rows={dayRows} snowDepthCm={buildReport(dayShown).snowDepthCm} {day} />
                 <IceTypeCard {t} pattern={result.pattern} cooling={result.cooling} {day} />
                 <ChartCard {t} data={shown} result={baseResult} bind:pastDays bind:forecastDays on:range={clampRange} />
@@ -167,6 +170,8 @@
     import ScoreCard from './ui/components/ScoreCard.svelte';
     import SettingsCard from './ui/components/SettingsCard.svelte';
     import TodayCard from './ui/components/TodayCard.svelte';
+    import Card from './ui/components/Card.svelte';
+    import WindowStrip from './ui/components/WindowStrip.svelte';
 
     const { name } = config;
     const LANGS: Lang[] = ['fr', 'en'];

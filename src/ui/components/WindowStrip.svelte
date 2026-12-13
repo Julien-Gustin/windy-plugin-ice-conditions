@@ -26,18 +26,13 @@
             </button>
         {/each}
     </div>
-    {#if picked}
-        <div class="detail">
-            {hour(picked.hour)} · {picked.temp === null ? t.app.noData : `${num(t, picked.temp, 1)} °C`} · {picked.cause
-                ? t.window.reason[picked.cause]
-                : t.window.legend.good}
-        </div>
-    {/if}
+    {#if picked}<HourDetail {t} slot={picked} />{/if}
 </div>
 
 <script lang="ts">
-    import { fill, num, type Dict } from '../../i18n';
+    import { fill, type Dict } from '../../i18n';
     import type { BestWindow, HourSlot } from '../../scoring/best-window';
+    import HourDetail from './HourDetail.svelte';
 
     export let t: Dict;
     export let w: BestWindow;
@@ -134,10 +129,5 @@
         &.bad {
             background: @bad;
         }
-    }
-    .detail {
-        margin-top: 4px;
-        text-align: center;
-        font-weight: 600;
     }
 </style>

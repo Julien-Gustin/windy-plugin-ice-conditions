@@ -307,6 +307,15 @@ export const en: Dict = {
             over: 'day over, see Tomorrow',
         },
         legend: { good: 'ideal', fair: 'marginal', bad: 'avoid' },
+        ok: 'Nothing wrong: between −10 and +0.5 °C, no rain, little wind.',
+        wx: {
+            rain: '🌧️ {v} mm',
+            snow: '❄️ {v} cm',
+            wind: '💨 {v} km/h',
+            cloud: '☁️ {v} %',
+            cooling: '📉 cooling {v} °C/h',
+            warming: '📈 warming {v} °C/h',
+        },
     },
     compare: {
         title: 'Model comparison',

@@ -7,12 +7,33 @@ export type HourQuality = 'good' | 'fair' | 'bad';
 /** What spoils an hour, in order of severity. */
 export type HourCause = 'cooling' | 'rain' | 'snow' | 'wind' | 'sun' | 'warm' | 'cold';
 
+/** One thing that spoils an hour, with how much. */
+export interface HourIssue {
+    cause: HourCause;
+    quality: Exclude<HourQuality, 'good'>;
+}
+
+/** The hour's weather, shown when the user taps it to see why it is rated so. */
+export interface HourWeatherShown {
+    rain: number;
+    snow: number;
+    /** Max of wind and gusts (km/h). */
+    wind: number;
+    /** Cloud cover (%), null if unknown. */
+    cloud: number | null;
+    /** °C/h over the last 3 h, positive = cooling. */
+    coolingRate: number;
+}
+
 export interface HourSlot {
     hour: number;
     temp: number | null;
     quality: HourQuality;
     /** Main reason when the hour is not good. */
     cause: HourCause | null;
+    /** Every reason, worst first (empty when the hour is good). */
+    issues: HourIssue[];
+    weather: HourWeatherShown;
     /** Already over. */
     past: boolean;
 }
@@ -37,7 +58,7 @@ export interface BestWindow {
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
-interface HourWeather {
+export interface HourWeather {
     temp: number | null;
     rain: number;
     snow: number;
@@ -50,27 +71,33 @@ interface HourWeather {
 }
 
 /**
- * Quality of one daylight hour and its main cause. Bad: rapid cooling (collapse risk), rain, too warm, storm
- * wind. Fair: wet (just above 0 °C), very cold (brittle), windy, snowing, or direct sun on ice close to 0 °C. When the icefall's aspect is known,
- * the sun is already in the corrected temperature, so it is not counted twice.
+ * Everything that spoils one daylight hour, worst first. Bad: rapid cooling (collapse risk), rain, too warm,
+ * storm wind. Fair: wet (just above 0 °C), snowing, windy, direct sun on ice close to 0 °C, or very cold
+ * (brittle). When the icefall's aspect is known, the sun is already in the corrected temperature, so it is
+ * not counted twice.
  */
-function rate(
-    x: HourWeather,
-    aspectKnown: boolean,
-    cfg: ScoringConfig,
-): { quality: HourQuality; cause: HourCause | null } {
+export function hourIssues(x: HourWeather, aspectKnown: boolean, cfg: ScoringConfig = scoringConfig): HourIssue[] {
     const w = cfg.window;
-    if (x.temp === null) return { quality: 'bad', cause: null };
-    if (x.coolingRate >= w.coolingRateCH) return { quality: 'bad', cause: 'cooling' };
-    if (x.rain >= w.rainMm) return { quality: 'bad', cause: 'rain' };
-    if (x.temp > w.fairMax) return { quality: 'bad', cause: 'warm' };
-    if (x.wind >= w.windBad) return { quality: 'bad', cause: 'wind' };
-    if (x.temp > w.goodMax) return { quality: 'fair', cause: 'warm' };
-    if (x.snow >= w.snowCmH) return { quality: 'fair', cause: 'snow' };
-    if (x.wind >= w.windFair) return { quality: 'fair', cause: 'wind' };
-    if (!aspectKnown && x.clear && x.temp > w.sunTempMin) return { quality: 'fair', cause: 'sun' };
-    if (x.temp < w.brittleMin) return { quality: 'fair', cause: 'cold' };
-    return { quality: 'good', cause: null };
+    if (x.temp === null) return [];
+    const out: HourIssue[] = [];
+    const add = (cause: HourCause, quality: HourIssue['quality']) => out.push({ cause, quality });
+    if (x.coolingRate >= w.coolingRateCH) add('cooling', 'bad');
+    if (x.rain >= w.rainMm) add('rain', 'bad');
+    if (x.temp > w.fairMax) add('warm', 'bad');
+    if (x.wind >= w.windBad) add('wind', 'bad');
+    if (x.temp > w.goodMax && x.temp <= w.fairMax) add('warm', 'fair');
+    if (x.snow >= w.snowCmH) add('snow', 'fair');
+    if (x.wind >= w.windFair && x.wind < w.windBad) add('wind', 'fair');
+    if (!aspectKnown && x.clear && x.temp > w.sunTempMin) add('sun', 'fair');
+    if (x.temp < w.brittleMin) add('cold', 'fair');
+    return out;
+}
+
+/** Quality of one daylight hour and its main cause (the worst issue). */
+function rate(x: HourWeather, aspectKnown: boolean, cfg: ScoringConfig) {
+    const issues = hourIssues(x, aspectKnown, cfg);
+    const quality: HourQuality = x.temp === null ? 'bad' : (issues[0]?.quality ?? 'good');
+    return { quality, cause: issues[0]?.cause ?? null, issues };
 }
 
 /** Most frequent cause among the slots (null if none). */
@@ -124,7 +151,14 @@ export function bestWindow(data: Forecast, cfg: ScoringConfig = scoringConfig): 
             clear: isNum(cloud) && cloud <= cfg.window.sunCloudMax,
             coolingRate: isNum(h.temp[i - 3]) && temp !== null ? ((h.temp[i - 3] as number) - temp) / 3 : 0,
         };
-        return [{ hour, temp, ...rate(weather, aspectKnown, cfg), past: time < nowHour }];
+        const shown: HourWeatherShown = {
+            rain: weather.rain,
+            snow: weather.snow,
+            wind: weather.wind,
+            cloud: isNum(cloud) ? cloud : null,
+            coolingRate: weather.coolingRate,
+        };
+        return [{ hour, temp, ...rate(weather, aspectKnown, cfg), weather: shown, past: time < nowHour }];
     });
     if (!hours.length) return null;
 

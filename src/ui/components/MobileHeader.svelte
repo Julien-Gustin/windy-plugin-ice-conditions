@@ -42,16 +42,20 @@
         {#if best}
             <div class="mini" aria-label={t.window.title}>
                 {#each best.hours as slot}
-                    <span
+                    <button
                         class="h {slot.quality}"
                         class:past={slot.past}
+                        class:picked={picked === slot}
                         class:chosen={best.start !== null &&
                             best.end !== null &&
                             slot.hour >= best.start &&
-                            slot.hour < best.end}><small>{slot.hour}</small></span
+                            slot.hour < best.end}
+                        aria-label={fill(t.window.hour, { h: slot.hour })}
+                        on:click={() => (picked = picked === slot ? null : slot)}><small>{slot.hour}</small></button
                     >
                 {/each}
             </div>
+            {#if picked}<HourDetail {t} slot={picked} />{/if}
         {/if}
         <div class="type">
             <span>{t.iceType.types[result.pattern].icon} {t.iceType.types[result.pattern].name}</span>
@@ -91,7 +95,9 @@
     import config from '../../pluginConfig';
     import { createEventDispatcher } from 'svelte';
     import type { LatLon } from '@windy/interfaces';
-    import { num, type Dict } from '../../i18n';
+    import { fill, num, type Dict } from '../../i18n';
+    import HourDetail from './HourDetail.svelte';
+    import type { HourSlot } from '../../scoring/best-window';
     import { scoreColor } from '../../map/grid';
     import type { BestWindow } from '../../scoring/best-window';
     import type { ScoreResult } from '../../types/scoring';
@@ -102,6 +108,9 @@
     export let elevation: number | null = null;
     export let result: ScoreResult | null;
     export let best: BestWindow | null;
+    /** Hour tapped in the mini strip (its detail is shown below). */
+    let picked: HourSlot | null = null;
+    $: (best, (picked = null)); // new data or another day: forget the tapped hour
     /** Waiting for a tap on the map (sheet shrunk on purpose). */
     export let picking = false;
     /** Map layer of ice scores (toggled from here when the sheet is small, so the map is visible). */
@@ -190,10 +199,14 @@
         .h {
             flex: 1;
             min-width: 0;
-            height: 16px;
-            border-radius: 3px;
+            height: 24px;
+            padding: 0;
+            border: 0;
+            border-radius: 4px;
             text-align: center;
-            line-height: 16px;
+            line-height: 24px;
+            color: #fff;
+            cursor: pointer;
             opacity: 0.55;
             &.good {
                 background: #43a047;
@@ -210,9 +223,14 @@
             &.past {
                 opacity: 0.3;
             }
+            &.picked {
+                opacity: 1;
+                outline: 2px solid #fff;
+                outline-offset: -2px;
+            }
         }
         small {
-            font-size: 9px;
+            font-size: 11px;
             color: #fff;
         }
     }

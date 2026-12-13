@@ -308,6 +308,15 @@ export const fr: Dict = {
             over: 'journée terminée, voir Demain',
         },
         legend: { good: 'idéal', fair: 'limite', bad: 'à éviter' },
+        ok: 'Rien à signaler : entre −10 et +0,5 °C, sans pluie, peu de vent.',
+        wx: {
+            rain: '🌧️ {v} mm',
+            snow: '❄️ {v} cm',
+            wind: '💨 {v} km/h',
+            cloud: '☁️ {v} %',
+            cooling: '📉 refroidit de {v} °C/h',
+            warming: '📈 se réchauffe de {v} °C/h',
+        },
     },
     compare: {
         title: 'Comparaison des modèles',

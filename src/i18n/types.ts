@@ -152,6 +152,9 @@ export interface Dict {
         quality: Record<'good' | 'fair' | 'none', string>;
         reason: Record<'cooling' | 'rain' | 'snow' | 'wind' | 'sun' | 'warm' | 'cold' | 'over', string>;
         legend: Record<'good' | 'fair' | 'bad', string>;
+        /** Tapped hour: why it is rated so. */
+        ok: string;
+        wx: Record<'rain' | 'snow' | 'wind' | 'cloud' | 'cooling' | 'warming', string>; // {v}
     };
     compare: {
         title: string;

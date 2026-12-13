@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bestWindow } from '../src/scoring/best-window';
+import { bestWindow, hourIssues } from '../src/scoring/best-window';
 import { agreement, comparisonModels } from '../src/scoring/compare';
 import { scoreIce } from '../src/scoring/ice-scoring';
 import { scoringConfig } from '../src/scoring/scoring-config';
@@ -310,5 +310,27 @@ describe('favourites ranking', () => {
         const ranked = rankFavorites(favs, scores);
         expect(topFavorites(ranked, 2, null).map(f => f.id)).toEqual(['b', 'c']);
         expect(topFavorites(ranked, 2, 'd').map(f => f.id)).toEqual(['b', 'c', 'd']);
+    });
+});
+
+describe('why an hour is rated so', () => {
+    const hour = { temp: -3, rain: 0, snow: 0, wind: 5, clear: false, coolingRate: 0 };
+
+    it('a good hour has no issue', () => {
+        expect(hourIssues(hour, true)).toEqual([]);
+    });
+
+    it('lists every issue, worst first', () => {
+        const issues = hourIssues({ ...hour, temp: 2, rain: 1, wind: 35, snow: 2 }, true);
+        expect(issues).toEqual([
+            { cause: 'rain', quality: 'bad' },
+            { cause: 'warm', quality: 'fair' },
+            { cause: 'snow', quality: 'fair' },
+            { cause: 'wind', quality: 'fair' },
+        ]);
+    });
+
+    it('a storm wind is bad, not also fair', () => {
+        expect(hourIssues({ ...hour, wind: 60 }, true)).toEqual([{ cause: 'wind', quality: 'bad' }]);
     });
 });

@@ -7,12 +7,12 @@ Un plugin pour [Windy](https://www.windy.com) qui estime **les conditions de cas
 > ⚠️ **C’est un indice météo, pas un rapport sur la glace.** Il ne voit pas la vraie glace : ni son épaisseur, ni sa cohésion, ni son accroche, ni sa sécurité. Il ne remplace ni le bulletin d’avalanche ni votre jugement sur place.
 
 <!-- latest:start -->
-**Dernière version publiée : 1.0.22** (2026-12-13)
+**Dernière version publiée : 1.0.23** (2026-12-13)
 
 Adresse d’installation, à coller dans Windy (voir [Installer](#installer)) :
 
 ```
-https://windy-plugins.com/17214180/windy-plugin-ice-conditions/1.0.22/plugin.min.js
+https://windy-plugins.com/17214180/windy-plugin-ice-conditions/1.0.23/plugin.min.js
 ```
 
 Nouveautés : [CHANGELOG.md](CHANGELOG.md) (en anglais).

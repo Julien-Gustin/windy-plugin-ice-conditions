@@ -2,6 +2,10 @@
 
 Every version published to Windy, newest first. Generated from the commit messages by `scripts/release-notes.mjs`; install a version with `https://windy-plugins.com/17214180/windy-plugin-ice-conditions/<version>/plugin.min.js`.
 
+## 1.0.23 (2026-12-13)
+
+- Maintenance
+
 ## 1.0.22 (2026-12-13)
 
 - New (api): optional Open-Meteo API key, kept on the device

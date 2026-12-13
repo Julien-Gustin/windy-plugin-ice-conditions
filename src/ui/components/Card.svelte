@@ -1,4 +1,4 @@
-<section class="card">
+<section class="icx-card">
     {#if title}
         <header>
             {title}
@@ -17,7 +17,9 @@
 </script>
 
 <style lang="less">
-    .card {
+    /* Not ".card": Windy styles its own .card (text colour, background). */
+    .icx-card {
+        color: #fff;
         background: rgba(128, 128, 128, 0.12);
         border: 1px solid rgba(128, 128, 128, 0.18);
         border-radius: 14px;

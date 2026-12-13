@@ -62,7 +62,7 @@
         <div class="size-xs muted">{layerMessage}</div>
         {#if canAnalyse}<button class="analyse" on:click={() => dispatch('analyse')}>↻ {t.settings.mapAnalyse}</button
             >{/if}
-        <div class="legend">
+        <div class="icx-legend">
             <span style="background:#e53935" /><span style="background:#fb8c00" /><span
                 style="background:#fdd835"
             /><span style="background:#43a047" />
@@ -216,7 +216,7 @@
         margin-top: 8px;
         opacity: 1;
     }
-    .legend {
+    .icx-legend {
         display: flex;
         height: 6px;
         border-radius: 3px;

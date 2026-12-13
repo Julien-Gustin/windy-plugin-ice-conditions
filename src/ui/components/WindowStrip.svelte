@@ -1,4 +1,4 @@
-<div class="window">
+<div class="icx-hours">
     <div class="head">
         <b>{t.window.title}</b>
         <button class="info-btn" aria-label="info" on:click={() => (info = !info)}>ⓘ</button>
@@ -48,7 +48,8 @@
     @fair: #fb8c00;
     @bad: #e53935;
 
-    .window {
+    /* Not ".window": Windy hides every .window of its own (visibility: hidden) until opened. */
+    .icx-hours {
         margin: 10px 0;
         padding: 8px 0;
         border-top: 1px solid rgba(128, 128, 128, 0.18);

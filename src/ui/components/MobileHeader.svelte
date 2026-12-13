@@ -32,7 +32,7 @@
                 </span>
             {/if}
             {#if best}
-                <span class="chip window {best.quality}">
+                <span class="chip icx-win {best.quality}">
                     <small>🕘</small><b
                         >{#if best.start !== null && best.end !== null}{best.start}–{best.end} h{:else}—{/if}</b
                     >
@@ -266,7 +266,8 @@
             font-size: 18px;
             line-height: 1.1;
         }
-        &.window {
+        /* Not ".window": Windy hides every .window of its own. */
+        &.icx-win {
             --c: #43a047;
             &.fair {
                 --c: #fb8c00;

@@ -566,9 +566,11 @@
         .icx-body {
             display: none;
         }
+        /* Enlarged: almost the whole screen, but below the notch / status bar (the app may not report the
+           safe area, hence the minimum), with a strip of map left visible at the top. */
         &.icx-open {
-            top: 0;
-            border-radius: 0;
+            top: max(12vh, calc(env(safe-area-inset-top, 0px) + 24px));
+            top: max(12dvh, calc(env(safe-area-inset-top, 0px) + 24px));
             .icx-body {
                 display: block;
             }
@@ -578,7 +580,7 @@
             background: #202226;
             backdrop-filter: none;
         }
-        :global(.card) {
+        :global(.icx-card) {
             background: #2a2c31;
         }
     }

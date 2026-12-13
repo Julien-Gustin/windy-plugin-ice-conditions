@@ -4,7 +4,7 @@ Every version published to Windy, newest first. Generated from the commit messag
 
 ## 1.0.23 (2026-12-13)
 
-- Maintenance
+- Docs: README in English and French with screenshots, CHANGELOG, latest version block
 
 ## 1.0.22 (2026-12-13)
 

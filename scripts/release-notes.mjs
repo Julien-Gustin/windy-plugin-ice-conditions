@@ -3,8 +3,8 @@
  * Keeps the "latest published version" visible on GitHub, run by scripts/publish.sh after each upload:
  *   - the block between <!-- latest:start --> and <!-- latest:end --> in README.md and README.fr.md
  *     (version, date, install URL);
- *   - CHANGELOG.md, rebuilt from git history: one section per "chore: release X" commit, listing the
- *     feat / fix / perf commits made since the previous release.
+ *   - CHANGELOG.md, rebuilt from git history: one section per "chore: release X" commit,  listing the
+ *     feat / fix / perf / docs commits made since the previous release.
  *
  *   node scripts/release-notes.mjs <version> <installUrl>   after a publish (the release commit may not exist yet)
  *   node scripts/release-notes.mjs                          rebuild CHANGELOG.md only
@@ -40,10 +40,10 @@ const log = git('log', '--reverse', '--format=%H%x09%cs%x09%s')
     });
 const releases = [];
 let pending = [];
-const keep = s => /^(feat|fix|perf)(\(.+?\))?!?:/.test(s);
+const keep = s => /^(feat|fix|perf|docs)(\(.+?\))?!?:/.test(s);
 const pretty = s =>
-    s.replace(/^(feat|fix|perf)(?:\((.+?)\))?!?:\s*/, (_, type, scope) => {
-        const label = type === 'feat' ? 'New' : type === 'fix' ? 'Fix' : 'Faster';
+    s.replace(/^(feat|fix|perf|docs)(?:\((.+?)\))?!?:\s*/, (_, type, scope) => {
+        const label = { feat: 'New', fix: 'Fix', perf: 'Faster', docs: 'Docs' }[type];
         return scope ? `${label} (${scope}): ` : `${label}: `;
     });
 for (const c of log) {

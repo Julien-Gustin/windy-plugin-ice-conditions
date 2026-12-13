@@ -2,7 +2,7 @@ import type { ExternalPluginConfig } from '@windy/interfaces';
 
 const config: ExternalPluginConfig = {
     name: 'windy-plugin-ice-conditions',
-    version: '1.0.13', // keep in sync with package.json; must increase for every release
+    version: '1.0.14', // keep in sync with package.json; must increase for every release
     icon: '🧊',
     title: 'Ice climbing conditions',
     description:

@@ -53,7 +53,10 @@
                 {/each}
             </div>
         {/if}
-        <div class="type">{t.iceType.types[result.pattern].icon} {t.iceType.types[result.pattern].name}</div>
+        <div class="type">
+            <span>{t.iceType.types[result.pattern].icon} {t.iceType.types[result.pattern].name}</span>
+            <span class="ver">v{config.version}</span>
+        </div>
     {/if}
 
     {#if picking}
@@ -306,8 +309,15 @@
         flex: 0 0 auto;
     }
     .type {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
         margin-top: 4px;
         font-size: 12px;
         opacity: 0.85;
+    }
+    .ver {
+        opacity: 0.5;
+        font-size: 11px;
     }
 </style>

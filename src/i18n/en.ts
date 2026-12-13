@@ -14,10 +14,20 @@ export const en: Dict = {
     },
     errors: {
         network: 'Weather service unreachable (3 tries). Check your connection and try again.',
-        rate: 'Open-Meteo request limit reached (free, shared service).',
+        rate: 'Open-Meteo request limit reached (free service). Wait, or add an API key at the bottom of the panel.',
         retry: 'Retrying automatically in {s} s…',
         coords: 'Invalid coordinates.',
         data: 'Weather data unavailable or incomplete.',
+        apiKey: 'Open-Meteo API key refused (unknown, expired or over plan). Fix or remove it at the bottom of the panel.',
+    },
+    apiKey: {
+        title: 'Open-Meteo API key',
+        info: 'Optional. Without a key, the plugin uses Open-Meteo’s free service (non-commercial use): its limits count per internet connection, so each user has their own.\nA key (paid plan, open-meteo.com/en/pricing) lifts these limits. It stays on this device and is sent only to Open-Meteo.',
+        placeholder: 'Paste the key',
+        save: 'Save',
+        remove: 'Remove the key',
+        none: 'none: free service',
+        active: 'key saved on this device',
     },
     settings: {
         pastDays: 'Past days',

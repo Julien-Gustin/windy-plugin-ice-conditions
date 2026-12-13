@@ -112,6 +112,8 @@
                 <ColorsCard {t} />
             </div>
         {/if}
+
+        <ApiKeyCard {t} active={keyActive} on:key={e => setKey(e.detail)} />
     </div>
 </section>
 
@@ -155,6 +157,8 @@
         WeatherError,
         clearWeatherCache,
         fetchWeather,
+        hasApiKey,
+        setApiKey,
         type WeatherModel,
     } from './weather/open-meteo-client';
 
@@ -170,6 +174,8 @@
     import ScoreCard from './ui/components/ScoreCard.svelte';
     import SettingsCard from './ui/components/SettingsCard.svelte';
     import TodayCard from './ui/components/TodayCard.svelte';
+    import ApiKeyCard from './ui/components/ApiKeyCard.svelte';
+    import { loadApiKey, saveApiKey } from './storage/api-key';
     import Card from './ui/components/Card.svelte';
     import WindowStrip from './ui/components/WindowStrip.svelte';
 
@@ -283,6 +289,7 @@
         if (code === 'invalid-coords') return t.errors.coords;
         if (code === 'bad-data') return t.errors.data;
         if (code === 'rate-limit') return t.errors.rate;
+        if (code === 'api-key') return t.errors.apiKey;
         return t.errors.network;
     }
 
@@ -296,6 +303,16 @@
     // ── Weather ──────────────────────────────────────────────────────────────
     /** Days of data held by `raw`, to reload only when a longer displayed range needs more. */
     let loaded = requestWindow(pastDays, forecastDays);
+
+    /** Optional Open-Meteo API key, from this device (see ApiKeyCard). */
+    setApiKey(loadApiKey());
+    let keyActive = hasApiKey();
+    function setKey(key: string) {
+        setApiKey(key);
+        saveApiKey(key);
+        keyActive = hasApiKey();
+        if (error) void load(true); // e.g. rate limit or refused key: try again with the new setting
+    }
 
     async function load(force: boolean, rangeOnly = false) {
         if (!loc) return;

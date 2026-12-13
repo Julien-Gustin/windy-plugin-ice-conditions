@@ -23,7 +23,7 @@ export type WeatherModel = (typeof WEATHER_MODELS)[number];
 export const DEFAULT_MODEL: WeatherModel = 'auto';
 const FALLBACK_MODEL = 'ecmwf_ifs';
 
-export type WeatherErrorCode = 'invalid-coords' | 'network' | 'http' | 'rate-limit' | 'bad-data';
+export type WeatherErrorCode = 'invalid-coords' | 'network' | 'http' | 'rate-limit' | 'bad-data' | 'api-key';
 
 export class WeatherError extends Error {
     constructor(
@@ -54,6 +54,23 @@ const cache = new TtlCache<Forecast>(30 * 60 * 1000);
 /** Chosen locations (and their comparison models): also kept on the device, to spare the API's rate limit. */
 const fullCache = new PersistentTtlCache<Forecast>(30 * 60 * 1000, 'ice-wx:', 40);
 const modelCache = new PersistentTtlCache<string>(6 * 60 * 60 * 1000, 'ice-model:', 50);
+
+/**
+ * Optional Open-Meteo API key (paid plans). Without it, the free API is used: no key, non-commercial use,
+ * limits counted per IP address, so every user of the plugin has their own quota. With it, requests go to
+ * the customer server with the key. Caches are keyed on the request, not on the key.
+ */
+let apiKey = '';
+export const setApiKey = (key: string): void => {
+    apiKey = key.trim();
+};
+export const hasApiKey = (): boolean => apiKey !== '';
+const CUSTOMER_HOST = 'https://customer-api.open-meteo.com/';
+/** The request as sent: on the customer server with the key when one is set. */
+export function authorize(url: string): string {
+    if (!apiKey) return url;
+    return `${url.replace('https://api.open-meteo.com/', CUSTOMER_HOST)}&apikey=${encodeURIComponent(apiKey)}`;
+}
 
 /** Pauses (ms) before each retry on network errors, HTTP 429 and 5xx. */
 let retryDelays = [700, 2000];
@@ -97,14 +114,16 @@ async function getJson(url: string, fetchImpl: typeof fetch): Promise<unknown> {
         if (attempt > 0) await sleep(retryDelays[attempt - 1]);
         let res: Response;
         try {
-            res = await fetchImpl(url);
+            res = await fetchImpl(authorize(url));
         } catch (e) {
             lastError = new WeatherError(`Network error: ${(e as Error).message}`, 'network');
             continue;
         }
         if (res.ok) return res.json();
         const retryable = res.status === 429 || res.status >= 500;
-        lastError = new WeatherError(`HTTP ${res.status}`, res.status === 429 ? 'rate-limit' : 'http');
+        const refused = apiKey !== '' && [400, 401, 403].includes(res.status); // key unknown, expired or over plan
+        const code = res.status === 429 ? 'rate-limit' : refused ? 'api-key' : 'http';
+        lastError = new WeatherError(`HTTP ${res.status}`, code);
         if (!retryable) throw lastError;
     }
     throw lastError;

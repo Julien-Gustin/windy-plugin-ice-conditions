@@ -115,6 +115,8 @@ To make it public later: set `private: false`, replace `src/screenshot.jpg`, pub
 
 The free [Open-Meteo](https://open-meteo.com) API is for non-commercial use, with daily and per-minute limits, and requires attribution (CC BY 4.0).
 
+No API key is needed: each user's browser calls Open-Meteo directly, so the free limits (600/min, 5 000/h, 10 000/day) count per internet connection, and each user has their own. Users with a paid Open-Meteo plan can paste their key in the “Open-Meteo API key” card at the bottom of the panel. The key is kept in that device's localStorage only (never in the synced favourites), and forecast requests then go to `customer-api.open-meteo.com` with `&apikey=`. A refused key (HTTP 400/401/403) is reported as such. Place search (geocoding) always uses the free API.
+
 ## License
 
 MIT. Weather data © Open-Meteo (CC BY 4.0).

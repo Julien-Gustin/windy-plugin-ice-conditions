@@ -14,10 +14,20 @@ export const fr: Dict = {
     },
     errors: {
         network: 'Service météo injoignable (3 essais). Vérifiez votre connexion et réessayez.',
-        rate: 'Limite de requêtes Open-Meteo atteinte (service gratuit, partagé).',
+        rate: 'Limite de requêtes Open-Meteo atteinte (service gratuit). Patientez, ou ajoutez une clé API en bas du panneau.',
         retry: 'Nouvel essai automatique dans {s} s…',
         coords: 'Coordonnées invalides.',
         data: 'Données météo indisponibles ou incomplètes.',
+        apiKey: 'Clé API Open-Meteo refusée (inconnue, expirée ou forfait dépassé). Corrigez-la ou supprimez-la en bas du panneau.',
+    },
+    apiKey: {
+        title: 'Clé API Open-Meteo',
+        info: 'Facultatif. Sans clé, le plugin utilise le service gratuit d’Open-Meteo (usage non commercial) : ses limites comptent par connexion internet, chaque utilisateur a donc les siennes.\nUne clé (forfait payant, open-meteo.com/en/pricing) lève ces limites. Elle reste sur cet appareil et n’est envoyée qu’à Open-Meteo.',
+        placeholder: 'Coller la clé',
+        save: 'Enregistrer',
+        remove: 'Supprimer la clé',
+        none: 'aucune : service gratuit',
+        active: 'clé enregistrée sur cet appareil',
     },
     settings: {
         pastDays: 'Jours passés',

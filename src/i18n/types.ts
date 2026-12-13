@@ -22,7 +22,8 @@ export interface Dict {
         levels: Levels;
         source: string;
     };
-    errors: { network: string; rate: string; retry: string; coords: string; data: string };
+    errors: { network: string; rate: string; retry: string; coords: string; data: string; apiKey: string };
+    apiKey: { title: string; info: string; placeholder: string; save: string; remove: string; none: string; active: string };
     settings: {
         pastDays: string;
         forecastDays: string;

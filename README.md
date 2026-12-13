@@ -7,12 +7,12 @@ A plugin for [Windy](https://www.windy.com) that estimates **ice-climbing condit
 > ⚠️ **This is a weather index, not an ice report.** It cannot see the real ice: its thickness, cohesion, bonding or safety. It replaces neither the avalanche bulletin nor your judgement on site.
 
 <!-- latest:start -->
-**Latest published version: 1.0.24** (2026-12-13)
+**Latest published version: 1.0.25** (2026-12-13)
 
 Install URL, to paste in Windy (see [Install](#install)):
 
 ```
-https://windy-plugins.com/17214180/windy-plugin-ice-conditions/1.0.24/plugin.min.js
+https://windy-plugins.com/17214180/windy-plugin-ice-conditions/1.0.25/plugin.min.js
 ```
 
 What changed: [CHANGELOG.md](CHANGELOG.md).

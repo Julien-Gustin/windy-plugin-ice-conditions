@@ -2,6 +2,11 @@
 
 Every version published to Windy, newest first. Generated from the commit messages by `scripts/release-notes.mjs`; install a version with `https://windy-plugins.com/17214180/windy-plugin-ice-conditions/<version>/plugin.min.js`.
 
+## 1.0.25 (2026-12-13)
+
+- Docs: new Windy screenshots and GIF of the 1.0.24 design
+- New: make the plugin public for Windy's plugin gallery
+
 ## 1.0.24 (2026-12-13)
 
 - Docs: real Windy screenshot and a GIF tour of the panel in both READMEs

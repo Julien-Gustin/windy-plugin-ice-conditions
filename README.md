@@ -21,7 +21,7 @@ A [Windy](https://www.windy.com) plugin that estimates **meteorological ice-clim
 | Avalanche indicator | 1–4 from model snow, wind and rain-on-snow, with a link to the official bulletin |
 | Advice | What to do for this ice type, points of attention, on-site checks |
 | Ice colour | Glossary: blue, white, clear, dirty ice |
-| Ready-made favourites | Cogne icefalls WI2–WI4 (iceclimbingcogne.com maps + camptocamp), one favourite per sector with its base altitude, aspect and list of falls; added once (`storage/presets.ts`) |
+| Ready-made favourites | Cogne icefalls WI2–WI4 (iceclimbingcogne.com maps + camptocamp), one favourite per sector with its base altitude, aspect and list of falls; added once (`storage/presets.ts`). Favourites are ranked by ice score then weather; the top 5 are shown, the rest behind “Show the N others” |
 | Map layer | Smooth heat-map of the score over the visible map, computed on demand (“Analyse this area”), never by itself when the map moves. At most 64 points per analysis (about 200 weighted Open-Meteo calls, under the free 600/min limit); the step follows the zoom (≈ 20 km for a region, 1–4 km for a valley). Switching day or settings redraws from cached points at no cost |
 
 ## Development

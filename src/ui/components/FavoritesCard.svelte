@@ -1,9 +1,10 @@
 <Card title={'⭐ ' + t.favorites.title} info={t.favorites.info}>
     {#if favorites.length}
         <ul>
-            {#each favorites as fav (fav.id)}
+            {#each shown as fav (fav.id)}
                 {@const s = scores[fav.id]}
                 <li class:active={fav.id === activeId}>
+                    <span class="rank">{s ? ranked.indexOf(fav) + 1 : ''}</span>
                     <button class="name" on:click={() => dispatch('select', fav)}>
                         {fav.name}
                         <small class="muted"
@@ -32,6 +33,11 @@
                 </li>
             {/each}
         </ul>
+        {#if ranked.length > TOP}
+            <button class="more" on:click={() => (showAll = !showAll)}>
+                {showAll ? t.favorites.less : fill(t.favorites.more, { n: ranked.length - TOP })}
+            </button>
+        {/if}
     {:else}
         <p class="muted">{t.favorites.empty}</p>
     {/if}
@@ -47,7 +53,8 @@
 <script lang="ts">
     import { createEventDispatcher } from 'svelte';
     import Card from './Card.svelte';
-    import type { Dict } from '../../i18n';
+    import { fill, type Dict } from '../../i18n';
+    import { rankFavorites, topFavorites } from '../favorites-rank';
     import { scoreColor } from '../../map/grid';
     import type { Favorite } from '../../storage/user-data';
 
@@ -61,6 +68,12 @@
     export let canAdd: boolean;
 
     const dispatch = createEventDispatcher<{ select: Favorite; remove: string; add: string }>();
+
+    /** Ranked best first; the top ones only, unless the user asks for all. */
+    const TOP = 5;
+    let showAll = false;
+    $: ranked = rankFavorites(favorites, scores);
+    $: shown = showAll ? ranked : topFavorites(ranked, TOP, activeId);
     let name = '';
 
     function add() {
@@ -71,6 +84,24 @@
 </script>
 
 <style lang="less">
+    .rank {
+        min-width: 14px;
+        font-size: 11px;
+        font-weight: 700;
+        opacity: 0.6;
+        text-align: right;
+    }
+    .more {
+        width: 100%;
+        margin-top: 4px;
+        padding: 6px;
+        border: 1px solid rgba(128, 128, 128, 0.3);
+        border-radius: 8px;
+        background: none;
+        color: inherit;
+        font-size: 12px;
+        cursor: pointer;
+    }
     .routes {
         flex-basis: 100%;
         margin: 2px 0 4px;

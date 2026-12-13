@@ -281,11 +281,13 @@ export const en: Dict = {
     },
     favorites: {
         title: 'Favourite icefalls',
-        info: 'Synced with your Windy account when you are logged in, otherwise kept in this browser. Each icefall keeps its altitude and aspect.',
+        info: 'Synced with your Windy account when you are logged in, otherwise kept in this browser. Each icefall keeps its altitude and aspect. Ranked best first (ice score, then the day’s weather).',
         name: 'Icefall name',
         add: 'Add',
         remove: 'Remove',
         empty: 'No saved icefall.',
+        more: 'Show the {n} others',
+        less: 'Show less',
     },
     window: {
         title: 'Hour by hour',

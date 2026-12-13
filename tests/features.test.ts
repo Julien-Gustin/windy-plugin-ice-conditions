@@ -5,6 +5,7 @@ import { scoreIce } from '../src/scoring/ice-scoring';
 import { scoringConfig } from '../src/scoring/scoring-config';
 import { altitudeShift, applySite, DEFAULT_SITE, sunHours } from '../src/site/site';
 import { COGNE, withPresets } from '../src/storage/presets';
+import { rankFavorites, topFavorites } from '../src/ui/favorites-rank';
 import { newest, parseUserData, UserStore, type Backend } from '../src/storage/user-data';
 import type { Forecast } from '../src/types/weather';
 import { parseCoords, searchPlaces } from '../src/weather/geocoding';
@@ -293,5 +294,21 @@ describe('ready-made favourites', () => {
             expect(f.lon).toBeLessThan(7.45);
             for (const r of f.routes ?? []) expect(r).toMatch(/WI(2|2\+|3|3\+|4)$/);
         }
+    });
+});
+
+describe('favourites ranking', () => {
+    const fav = (id: string) => ({ id, name: id, lat: 45.6, lon: 7.4, site: DEFAULT_SITE });
+    const favs = ['a', 'b', 'c', 'd'].map(fav);
+    const scores = { a: { overall: 40, today: 90 }, b: { overall: 80, today: 50 }, c: { overall: 40, today: 95 } };
+
+    it('ranks by ice score, then weather; loading ones last', () => {
+        expect(rankFavorites(favs, scores).map(f => f.id)).toEqual(['b', 'c', 'a', 'd']);
+    });
+
+    it('shows the top ones and keeps the selected one visible', () => {
+        const ranked = rankFavorites(favs, scores);
+        expect(topFavorites(ranked, 2, null).map(f => f.id)).toEqual(['b', 'c']);
+        expect(topFavorites(ranked, 2, 'd').map(f => f.id)).toEqual(['b', 'c', 'd']);
     });
 });

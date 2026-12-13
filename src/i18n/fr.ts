@@ -282,11 +282,13 @@ export const fr: Dict = {
     },
     favorites: {
         title: 'Cascades favorites',
-        info: 'Synchronisées avec votre compte Windy si vous êtes connecté, sinon gardées dans ce navigateur. Chaque cascade garde son altitude et son orientation.',
+        info: 'Synchronisées avec votre compte Windy si vous êtes connecté, sinon gardées dans ce navigateur. Chaque cascade garde son altitude et son orientation. Classées de la meilleure à la moins bonne (score glace, puis météo du jour).',
         name: 'Nom de la cascade',
         add: 'Ajouter',
         remove: 'Supprimer',
         empty: 'Aucune cascade enregistrée.',
+        more: 'Voir les {n} autres',
+        less: 'Réduire la liste',
     },
     window: {
         title: 'Heure par heure',

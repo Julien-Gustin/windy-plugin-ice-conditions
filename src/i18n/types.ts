@@ -140,6 +140,8 @@ export interface Dict {
         add: string;
         remove: string;
         empty: string;
+        more: string; // {n}
+        less: string;
     };
     window: {
         title: string;

@@ -1,4 +1,4 @@
-<div class="icx-hours">
+<div class="icx-hours" class:alone>
     <div class="head">
         <b>{t.window.title}</b>
         <button class="info-btn" aria-label="info" on:click={() => (info = !info)}>ⓘ</button>
@@ -36,6 +36,8 @@
 
     export let t: Dict;
     export let w: BestWindow;
+    /** In its own card (desktop): no separator lines. */
+    export let alone = false;
 
     const hour = (h: number) => fill(t.window.hour, { h });
     let info = false;
@@ -55,6 +57,11 @@
         border-top: 1px solid rgba(128, 128, 128, 0.18);
         border-bottom: 1px solid rgba(128, 128, 128, 0.18);
         font-size: 12px;
+        &.alone {
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
     }
     .head {
         display: flex;

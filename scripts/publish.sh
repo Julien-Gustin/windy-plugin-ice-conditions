@@ -56,9 +56,12 @@ response=$(curl -s --fail-with-body -XPOST 'https://node.windy.com/plugins/v1.0/
 rm -rf "$tmp"
 trap - ERR
 
-git commit -q -m "chore: release $new" -- package.json src/pluginConfig.ts || true
-
 url=$(echo "$response" | jq -r '.installUrl // empty')
+
+# README "latest version" blocks + CHANGELOG.md, committed with the version, and a git tag
+node scripts/release-notes.mjs "$new" "${url:-https://windy-plugins.com/17214180/windy-plugin-ice-conditions/$new/plugin.min.js}" || true
+git commit -q -m "chore: release $new" -- package.json src/pluginConfig.ts README.md README.fr.md CHANGELOG.md || true
+git tag -f "v$new" >/dev/null 2>&1 || true
 echo
 echo "✓ Published $new"
 echo "  Install URL: ${url:-$response}"

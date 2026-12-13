@@ -79,7 +79,7 @@
         />
 
         <!-- Desktop: the hour by hour strip right under the place, visible without scrolling (phones have it in the header). -->
-        {#if !compact && best && result}<Card><WindowStrip {t} w={best} /></Card>{/if}
+        {#if !compact && best && result}<Card><WindowStrip {t} w={best} alone /></Card>{/if}
 
         <FavoritesCard
             {t}

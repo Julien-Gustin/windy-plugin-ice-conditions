@@ -1,4 +1,4 @@
-<Card title={'💡 ' + t.advice.title} info={t.advice.info}>
+<Card title={t.advice.title} info={t.advice.info}>
     <p class="lead">{t.advice.byType[result.pattern]}</p>
 
     {#if hasAttention}

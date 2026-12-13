@@ -9,35 +9,38 @@
                 <b>🧊 {t.app.title}</b>
             {/if}
         </div>
-        <div class="seg">
-            {#each t.app.days as label, i}<button class:active={day === i} on:click={() => dispatch('day', i ? 1 : 0)}
-                    >{label}</button
-                >{/each}
-        </div>
         <button class="close" aria-label="close" on:click={() => dispatch('close')}>✕</button>
     </div>
+    {#if loc}
+        <div class="days"><DayTabs {t} {day} scores={dayScores} small on:day={e => dispatch('day', e.detail)} /></div>
+    {/if}
 
     {#if !loc}
         <p class="hint">{t.mobile.hint} <span class="muted">v{config.version}</span></p>
     {:else if loading && !result}
         <p class="hint">{t.app.loading}</p>
     {:else if result}
-        <button class="summary" class:stale={loading} on:click={() => dispatch(expanded ? 'shrink' : 'expand')}>
-            <span class="chip" style:--c={scoreColor(result.overall)}>
-                <small>{t.mobile.ice}</small><b>{result.overall}</b>
+        <button
+            class="summary"
+            class:stale={loading}
+            aria-expanded={expanded}
+            on:click={() => dispatch(expanded ? 'shrink' : 'expand')}
+        >
+            <span class="score" style:color={scoreColor(result.overall)}>{result.overall}</span>
+            <span class="what">
+                <b style:color={scoreColor(result.overall)}>{t.app.levels[levelIndex(result.overall)]}</b>
+                <small>
+                    {#if best}<span
+                            class="dot {best.quality}"
+                        />{#if best.start !== null && best.end !== null}{best.start}–{best.end} h{:else}{t.window
+                                .quality.none}{/if}{/if}
+                    {#if result.today.score !== null}
+                        · {t.mobile.weather}
+                        <b style:color={scoreColor(result.today.score)}>{result.today.score}</b>{/if}
+                </small>
             </span>
-            {#if result.today.score !== null}
-                <span class="chip" style:--c={scoreColor(result.today.score)}>
-                    <small>{t.mobile.weather}</small><b>{result.today.score}</b>
-                </span>
-            {/if}
-            {#if best}
-                <span class="chip icx-win {best.quality}">
-                    <small>🕘</small><b
-                        >{#if best.start !== null && best.end !== null}{best.start}–{best.end} h{:else}—{/if}</b
-                    >
-                </span>
-            {/if}
+            <svg class="chev" class:up={!expanded} viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg
+            >
         </button>
         {#if best}
             <div class="mini" aria-label={t.window.title}>
@@ -95,7 +98,8 @@
     import config from '../../pluginConfig';
     import { createEventDispatcher } from 'svelte';
     import type { LatLon } from '@windy/interfaces';
-    import { fill, num, type Dict } from '../../i18n';
+    import { fill, levelIndex, num, type Dict } from '../../i18n';
+    import DayTabs from './DayTabs.svelte';
     import HourDetail from './HourDetail.svelte';
     import type { HourSlot } from '../../scoring/best-window';
     import { scoreColor } from '../../map/grid';
@@ -118,6 +122,8 @@
     export let layerMessage = '';
     export let canAnalyse = false;
     export let day: 0 | 1;
+    /** Ice score of today and tomorrow, on the day switch. */
+    export let dayScores: [number | null, number | null] = [null, null];
     export let loading: boolean;
     export let expanded: boolean;
 
@@ -146,8 +152,8 @@
     .head {
         flex: none;
         /* clear of Windy's close button in the top right corner */
-        padding: 8px 32px 6px 12px;
-        border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+        padding: 10px 32px 10px 12px;
+        border-bottom: 1px solid #2f333a;
     }
     .row {
         display: flex;
@@ -164,28 +170,6 @@
     }
     .muted {
         opacity: 0.65;
-    }
-    .seg {
-        flex: none;
-        display: inline-flex;
-        background: rgba(128, 128, 128, 0.25);
-        border-radius: 999px;
-        padding: 2px;
-        button {
-            border: 0;
-            background: none;
-            color: inherit;
-            padding: 6px 12px;
-            border-radius: 999px;
-            font-size: 13px;
-            opacity: 0.75;
-            &.active {
-                background: #29b6f6;
-                color: #fff;
-                opacity: 1;
-                font-weight: 700;
-            }
-        }
     }
     .hint {
         margin: 8px 0 2px;
@@ -234,47 +218,72 @@
             color: #fff;
         }
     }
+    .days {
+        display: flex;
+        margin-top: 8px;
+    }
     .summary {
         display: flex;
-        align-items: stretch;
-        gap: 6px;
+        align-items: center;
+        gap: 12px;
         width: 100%;
         margin-top: 8px;
-        padding: 0;
-        border: 0;
-        background: none;
+        padding: 6px 10px;
+        border: 1px solid #343840;
+        border-radius: 12px;
+        background: #26292f;
         color: inherit;
+        text-align: left;
         cursor: pointer;
         &.stale {
             opacity: 0.5;
         }
+        .score {
+            font-size: 28px;
+            font-weight: 800;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+        .what {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            > b {
+                font-size: 15px;
+            }
+            small {
+                font-size: 12px;
+                color: #c9cdd4;
+                display: flex;
+                align-items: center;
+                gap: 4px;
+                flex-wrap: wrap;
+            }
+        }
+        .chev {
+            width: 18px;
+            height: 18px;
+            flex: none;
+            fill: none;
+            stroke: #a4a9b3;
+            stroke-width: 2;
+            &.up {
+                transform: rotate(180deg);
+            }
+        }
     }
-    .chip {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        padding: 4px 0;
-        border-radius: 10px;
-        background: rgba(128, 128, 128, 0.18);
-        border-bottom: 3px solid var(--c, #888);
-        small {
-            font-size: 10px;
-            opacity: 0.75;
+    .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #e53935;
+        &.good {
+            background: #43a047;
         }
-        b {
-            font-size: 18px;
-            line-height: 1.1;
-        }
-        /* Not ".window": Windy hides every .window of its own. */
-        &.icx-win {
-            --c: #43a047;
-            &.fair {
-                --c: #fb8c00;
-            }
-            &.none {
-                --c: #e53935;
-            }
+        &.fair {
+            background: #fb8c00;
         }
     }
     .actions,
@@ -293,17 +302,19 @@
     }
     .act {
         flex: 1;
+        min-height: 40px;
         padding: 8px 10px;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid #3a3e46;
+        border-radius: 10px;
+        background: #26292f;
         color: inherit;
         font-size: 13px;
         font-weight: 600;
         cursor: pointer;
         &.primary {
-            background: #1e88e5;
-            border-color: #1e88e5;
+            background: #e8eaed;
+            border-color: #e8eaed;
+            color: #1b1d21;
         }
         &.on {
             background: rgba(102, 187, 106, 0.25);

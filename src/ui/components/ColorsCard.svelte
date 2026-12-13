@@ -1,4 +1,4 @@
-<Card title={'🎨 ' + t.colors.title}>
+<Card title={t.colors.title}>
     {#each t.colors.items as item}
         <div class="row">
             <span class="dot" style:background={item.dot} />

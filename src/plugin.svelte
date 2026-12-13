@@ -16,6 +16,7 @@
             {result}
             {best}
             {day}
+            {dayScores}
             {loading}
             expanded={sheetOpen}
             on:day={e => pickDay(e.detail)}
@@ -38,17 +39,13 @@
             on:click={backToMenu}
             on:keydown={e => e.key === 'Enter' && backToMenu()}
         >
-            🧊 {t.app.title} <small class="ver">v{config.version}</small>
+            {t.app.title} <small class="ver">v{config.version}</small>
         </div>
     {/if}
 
     <div class:icx-body={compact} bind:this={body}>
         <div class="topbar">
-            {#if !compact}<div class="seg day">
-                    {#each t.app.days as label, i}<button class:active={day === i} on:click={() => pickDay(i ? 1 : 0)}
-                            >{label}</button
-                        >{/each}
-                </div>{:else}<span />{/if}
+            {#if !compact}<DayTabs {t} {day} scores={dayScores} on:day={e => pickDay(e.detail)} />{:else}<span />{/if}
             <div class="seg">
                 {#each LANGS as l}<button class:active={lang === l} on:click={() => setLang(l)}
                         >{l.toUpperCase()}</button
@@ -62,6 +59,7 @@
             on:pick={e => goTo(e.detail)}
             on:gps={useGps}
             location={loc}
+            {placeName}
             elevation={raw?.elevation ?? null}
             {site}
             applied={data?.site}
@@ -78,8 +76,19 @@
             on:site={e => setSite(e.detail)}
         />
 
-        <!-- Desktop: the hour by hour strip right under the place, visible without scrolling (phones have it in the header). -->
-        {#if !compact && best && result}<Card><WindowStrip {t} w={best} alone /></Card>{/if}
+        {#if loading && !result}<div class="status">{t.app.loading}</div>{/if}
+        {#if error}<div class="status error">
+                {error}{#if retryIn > 0}<br /><small>{fill(t.errors.retry, { s: retryIn })}</small>{/if}
+            </div>{/if}
+
+        <!-- The answer first: verdict, then (desktop) the hour by hour strip; phones have the strip in the header.
+             Cards stay in place while reloading (dimmed), so the panel keeps its scroll position. -->
+        {#if result}
+            <div class="results" class:stale={loading}>
+                <ScoreCard {t} {result} {day} {best} />
+                {#if !compact && best}<Card><WindowStrip {t} w={best} alone /></Card>{/if}
+            </div>
+        {/if}
 
         <FavoritesCard
             {t}
@@ -93,23 +102,31 @@
             on:remove={e => removeFavorite(e.detail)}
         />
 
-        {#if loading && !result}<div class="status">{t.app.loading}</div>{/if}
-        {#if error}<div class="status error">
-                {error}{#if retryIn > 0}<br /><small>{fill(t.errors.retry, { s: retryIn })}</small>{/if}
-            </div>{/if}
-
-        <!-- Cards stay in place while reloading (dimmed), so the panel keeps its scroll position. -->
+        <!-- Details, grouped in tabs instead of one long scroll. -->
         {#if result && baseResult && shown && dayShown}
             <div class="results" class:stale={loading}>
-                <ScoreCard {t} {result} {day} />
-                <TodayCard {t} {result} {day} best={compact ? best : null} />
-                <CompareCard {t} status={compareStatus} result={modelAgreement} />
-                <DaysCard {t} rows={dayRows} snowDepthCm={buildReport(dayShown).snowDepthCm} {day} />
-                <IceTypeCard {t} pattern={result.pattern} cooling={result.cooling} {day} />
-                <ChartCard {t} data={shown} result={baseResult} bind:pastDays bind:forecastDays on:range={clampRange} />
-                <AvalancheCard {t} avalanche={result.avalanche} />
-                <AdviceCard {t} {result} />
-                <ColorsCard {t} />
+                <DetailTabs {t} bind:tab />
+                {#if tab === 'overview'}
+                    <TodayCard {t} {result} {day} best={compact ? best : null} />
+                    <AdviceCard {t} {result} />
+                {:else if tab === 'ice'}
+                    <IceTypeCard {t} pattern={result.pattern} cooling={result.cooling} {day} />
+                    <ColorsCard {t} />
+                {:else if tab === 'weather'}
+                    <ChartCard
+                        {t}
+                        data={shown}
+                        result={baseResult}
+                        bind:pastDays
+                        bind:forecastDays
+                        on:range={clampRange}
+                    />
+                    <DaysCard {t} rows={dayRows} snowDepthCm={buildReport(dayShown).snowDepthCm} {day} />
+                {:else if tab === 'snow'}
+                    <AvalancheCard {t} avalanche={result.avalanche} />
+                {:else}
+                    <CompareCard {t} status={compareStatus} result={modelAgreement} />
+                {/if}
             </div>
         {/if}
 
@@ -178,6 +195,8 @@
     import { loadApiKey, saveApiKey } from './storage/api-key';
     import Card from './ui/components/Card.svelte';
     import WindowStrip from './ui/components/WindowStrip.svelte';
+    import DayTabs from './ui/components/DayTabs.svelte';
+    import DetailTabs, { type Tab } from './ui/components/DetailTabs.svelte';
 
     const { name } = config;
     const LANGS: Lang[] = ['fr', 'en'];
@@ -210,6 +229,8 @@
     /** Phones: the bottom sheet is enlarged. */
     /** Phones: false = header only (map visible), true = whole screen. */
     let sheetOpen = false;
+    /** Detail tab shown under the verdict. */
+    let tab: Tab = 'overview';
     /** Phones: shrunk to let the user tap the map; the sheet opens again on the tap. */
     let picking = false;
     let body: HTMLElement | undefined;
@@ -243,7 +264,10 @@
     /** The same, analysed from the chosen day (today / tomorrow). */
     $: dayData = data ? atDay(data, day) : null;
     $: baseResult = data ? scoreIce(data, cfg) : null;
-    $: result = day && dayData ? scoreIce(dayData, cfg) : baseResult;
+    $: tomorrowResult = data ? scoreIce(atDay(data, 1), cfg) : null;
+    $: result = day ? tomorrowResult : baseResult;
+    /** Ice score of each day, shown on the day switch. */
+    $: dayScores = [baseResult?.overall ?? null, tomorrowResult?.overall ?? null] as [number | null, number | null];
     $: best = dayData ? bestWindow(dayData, cfg) : null;
     /** Chart: real time line. Bulletin: from the chosen day. */
     $: shown = data ? displayWindow(data, pastDays, forecastDays) : null;
@@ -522,10 +546,12 @@
         top: 0;
         z-index: 2;
         display: flex;
+        align-items: center;
         justify-content: space-between;
-        padding: 6px 0;
-        margin: 0 0 4px;
-        background: rgba(34, 36, 40, 0.92);
+        gap: 10px;
+        padding: 8px 0;
+        margin: 0 0 2px;
+        background: rgba(32, 34, 38, 0.96);
         backdrop-filter: blur(4px);
     }
     .seg {
@@ -549,10 +575,6 @@
                 font-weight: 600;
             }
         }
-        &.day button {
-            padding: 6px 16px;
-            font-size: 14px;
-        }
     }
     /* Fixed to the bottom of the screen, outside of Windy's container (see floatSheet). Class names are
        prefixed (icx-) so that no rule of Windy's own (.sheet, .expanded…) can apply to them, and the
@@ -569,7 +591,7 @@
         max-height: 100dvh;
         padding-bottom: env(safe-area-inset-bottom);
         border-radius: 12px 12px 0 0;
-        background: #202226 !important;
+        background: #1b1d21 !important;
         opacity: 1 !important;
         filter: none !important;
         isolation: isolate;
@@ -594,11 +616,11 @@
         }
         /* Full screen: solid cards and a plain top bar, for readability. */
         .topbar {
-            background: #202226;
+            background: #1b1d21;
             backdrop-filter: none;
         }
         :global(.icx-card) {
-            background: #2a2c31;
+            background: #23262b;
         }
     }
     .icx-body {
@@ -606,8 +628,8 @@
         min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: 0 10px 16px;
-        background: #202226;
+        padding: 0 12px 16px;
+        background: #1b1d21;
     }
     .results {
         transition: opacity 0.2s;

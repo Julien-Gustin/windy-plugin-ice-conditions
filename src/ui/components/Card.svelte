@@ -20,16 +20,19 @@
     /* Not ".card": Windy styles its own .card (text colour, background). */
     .icx-card {
         color: #fff;
-        background: rgba(128, 128, 128, 0.12);
-        border: 1px solid rgba(128, 128, 128, 0.18);
-        border-radius: 14px;
-        padding: 12px 14px;
-        margin: 10px 0;
+        background: #23262b;
+        border: 1px solid #2f333a;
+        border-radius: 16px;
+        padding: 14px 16px;
+        margin: 12px 0;
     }
     header {
+        display: flex;
+        align-items: center;
+        gap: 2px;
         font-weight: 700;
         font-size: 14px;
-        margin-bottom: 8px;
+        margin-bottom: 10px;
     }
     /* Shared by every card: the ⓘ button and its explanation box. */
     :global(.info-btn) {

@@ -58,35 +58,36 @@ Un tour du panneau dans Windy, des réglages à la dernière carte (interface en
 
 Ouvrez le plugin, puis **cliquez sur la carte** à l’endroit de la cascade. Vous pouvez aussi taper un lieu ou des coordonnées (`45.98, 6.93`), utiliser le GPS (◎), ou ouvrir un favori.
 
-Indiquez ensuite l’**altitude de la cascade** et son **orientation** (N, E, S, O). Les modèles météo donnent la météo d’une case de grille, souvent plus basse que la cascade. Le plugin corrige la température à l’altitude indiquée, et ajoute le réchauffement du soleil sur cette face.
+Ouvrez ensuite **Réglages du site** (sa ligne de résumé montre les valeurs actuelles) et indiquez l’**altitude de la cascade** et son **orientation** (N, E, S, O). Les modèles météo donnent la météo d’une case de grille, souvent plus basse que la cascade. Le plugin corrige la température à l’altitude indiquée, et ajoute le réchauffement du soleil sur cette face.
 
 ### 2. Lire le résumé
 
 <img src="docs/screenshots/hours-fr.png" alt="Bande heure par heure avec le détail d’une heure touchée" width="420" align="right">
 
+- **Verdict**, en haut : l’anneau du score glace, son niveau, le type de glace probable, le créneau conseillé et le score météo. Les raisons de renoncer ou d’être prudent (pluie sur la glace, nuit au-dessus de 0 °C…) sont listées juste dessous.
 - **Glace** (0–100) : y a-t-il de la glace, et tient-elle ? Combine la formation, la conservation et le risque de dégel sur les dernières semaines et les prochains jours.
 - **Météo** (0–100) : la journée elle-même est-elle agréable et sûre pour grimper (pluie, neige, vent, froid, glace qui coule) ?
 - **🕘 Heure par heure :** un carré de couleur par heure de jour. Vert = idéal, orange = limite, rouge = à éviter. Le créneau conseillé est écrit au-dessus, par exemple `Créneau 14 h – 17 h`.
 - **Touchez une heure** pour savoir pourquoi elle a cette couleur : sa température, la pluie, la neige, le vent, les nuages, si ça refroidit ou se réchauffe, et toutes les raisons, la pire d’abord.
-- **Aujourd’hui / Demain :** bascule tous les scores sur l’autre jour. Le soir, le plugin s’ouvre directement sur demain.
+- **Aujourd’hui / Demain :** chaque bouton montre le score glace du jour ; il bascule tous les scores sur l’autre jour. Le soir, le plugin s’ouvre directement sur demain.
 
 <br clear="right">
 
 ### 3. Les cartes détaillées
 
-Plus bas, chaque carte a un bouton ⓘ qui l’explique avec les chiffres du lieu :
+La carte du verdict reste en haut. Sous les favoris, les autres cartes sont rangées dans des **onglets** (Aperçu, Glace, Météo, Neige, Modèles), pour garder le panneau court. Chaque carte a un bouton ⓘ qui l’explique avec les chiffres du lieu :
 
-| Carte | Ce qu’elle dit |
-|---|---|
-| Potentiel glaciaire météo | Le score glace et ses trois parties : formation, conservation, risque de dégel |
-| Comparaison des modèles | Les mêmes scores avec d’autres modèles météo. Des scores proches = prévision fiable ; un grand écart = incertain, souvent autour de 0 °C |
-| Conditions du jour | Chaque facteur météo du jour, avec ses points |
-| Jour par jour | Min / max, pluie, neige et vent par jour, passés et à venir |
-| Type de glace probable | 14 types (sorbet, glace lavée, cassante, gel/dégel…), avec leur courbe de température habituelle |
-| Température à 2 m | Historique et prévision heure par heure, avec la ligne 0 °C |
-| Risque d’avalanche (indicateur météo) | Un indicateur météo de 1 à 4, avec le lien vers le bulletin officiel |
-| Conseils | Que faire avec ce type de glace, points d’attention, vérifications sur place |
-| Terminologie : couleur de la glace | Ce que veut dire en général une glace bleue, blanche, transparente ou sale |
+| Où | Carte | Ce qu’elle dit |
+|---|---|---|
+| En haut | Potentiel glaciaire météo | Le verdict : score glace, ses trois parties (formation, conservation, risque de dégel), type de glace, créneau, avertissements |
+| Aperçu | Conditions du jour | Chaque facteur météo du jour, avec ses points |
+| Aperçu | Conseils | Que faire avec ce type de glace, points d’attention, vérifications sur place |
+| Glace | Type de glace probable | 14 types (sorbet, glace lavée, cassante, gel/dégel…), avec leur courbe de température habituelle |
+| Glace | Terminologie : couleur de la glace | Ce que veut dire en général une glace bleue, blanche, transparente ou sale |
+| Météo | Température à 2 m | Historique et prévision heure par heure, avec la ligne 0 °C |
+| Météo | Jour par jour | Min / max, pluie, neige et vent par jour, passés et à venir |
+| Neige | Risque d’avalanche (indicateur météo) | Un indicateur météo de 1 à 4, avec le lien vers le bulletin officiel |
+| Modèles | Comparaison des modèles | Les mêmes scores avec d’autres modèles météo. Des scores proches = prévision fiable ; un grand écart = incertain, souvent autour de 0 °C |
 
 ### 4. Cascades favorites
 
@@ -106,7 +107,7 @@ Cochez **Couche carte : score glace** (sur téléphone : **🗺️ Carte des sco
 |---|---|---|
 | <img src="docs/screenshots/phone-small-fr.png" width="200" alt="Petite vue"> | <img src="docs/screenshots/phone-hour-fr.png" width="200" alt="Détail d’une heure"> | <img src="docs/screenshots/phone-full-fr.png" width="200" alt="Plein écran"> |
 
-- **Petit** (en bas, la carte reste utilisable) : lieu, Glace / Météo / créneau, heure par heure. Touchez la carte pour changer de lieu.
+- **Petit** (en bas, la carte reste utilisable) : lieu, Aujourd’hui / Demain avec leur score, la ligne du verdict (score, niveau, créneau, météo), heure par heure. Touchez la carte pour changer de lieu.
 - **⌃ Agrandir** affiche toutes les cartes ; **⌄ Réduire** revient en petit.
 - **📍 Choisir sur la carte** (en plein écran) : la fenêtre se réduit, vous touchez la carte, et elle se rouvre sur ce lieu.
 - **🗺️ Carte des scores** : la couche carte, pendant que la fenêtre est petite.
@@ -203,6 +204,7 @@ scripts/                 publish.sh, release-notes.mjs
 - **Textes :** ajoutez ou modifiez un texte dans `src/i18n/types.ts`, puis dans `fr.ts` et `en.ts`. `npm run check` indique ce qui manque.
 - **Affichage téléphone :** le conteneur téléphone de Windy est petit et coupe son contenu. L’action de `src/ui/float-sheet.ts` déplace le plugin dans `<body>`, en fenêtre fixée en bas de l’écran, et remet tout en place à la fermeture.
 - **Noms de classes CSS :** la feuille de style de Windy est globale et s’applique à des noms courants. Par exemple `.window` est caché et `.card` reçoit une couleur de texte. Les classes en conflit sont préfixées `icx-` (par exemple `icx-card`, `icx-hours`). Préférez des noms précis pour les nouvelles.
+- **LESS fait des calculs :** `grid-column: 1 / -1` devient `-1` à la compilation. Écrivez `span 2` (ou échappez avec `~'1 / -1'`).
 - **Budget de requêtes :** Open-Meteo limite les requêtes par minute et par jour. Les prévisions restent 30 minutes en cache sur l’appareil, la carte des scores n’est calculée qu’à la demande (64 points au plus, envoyés par lots), et une erreur de limite réessaie toute seule après une minute.
 
 ## Publier une nouvelle version

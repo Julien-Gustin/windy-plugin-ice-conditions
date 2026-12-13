@@ -1,4 +1,4 @@
-<Card title={`📅 ${t.days.title}`} info={t.days.info}>
+<Card title={t.days.title} info={t.days.info}>
     <table>
         <thead>
             <tr>

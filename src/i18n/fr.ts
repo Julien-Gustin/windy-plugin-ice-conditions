@@ -274,6 +274,8 @@ export const fr: Dict = {
         ice: 'Glace',
         weather: 'Météo',
     },
+    tabs: { overview: 'Aperçu', ice: 'Glace', weather: 'Météo', snow: 'Neige', models: 'Modèles' },
+    siteBox: { title: 'Réglages du site', point: 'altitude du point', aspect: 'face {a}' },
     search: {
         placeholder: 'Lieu ou coordonnées (45.98, 6.93)',
         gps: 'Ma position',

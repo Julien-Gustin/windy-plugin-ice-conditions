@@ -58,35 +58,36 @@ A tour of the panel in Windy, from the settings to the last card:
 
 Open the plugin, then **click the map** where the icefall is. You can also type a place or coordinates (`45.98, 6.93`), use your GPS (◎), or open a favourite.
 
-Then set the **icefall altitude** and its **aspect** (N, E, S, W). Weather models give the weather of a grid cell, often lower than the icefall. The plugin corrects the temperature to the altitude you give, and adds the sun's warming on that face.
+Then open **Site settings** (its summary line shows the current values) and set the **icefall altitude** and its **aspect** (N, E, S, W). Weather models give the weather of a grid cell, often lower than the icefall. The plugin corrects the temperature to the altitude you give, and adds the sun's warming on that face.
 
 ### 2. Read the summary
 
 <img src="docs/screenshots/hours-en.png" alt="Hour by hour strip with the detail of a tapped hour" width="420" align="right">
 
+- **Verdict**, at the top: the ice score ring, its level, the likely ice type, the suggested window and the weather score. Reasons to give up or to be careful (rain on the ice, a night above 0 °C…) are listed right under it.
 - **Ice** (0–100): is there ice, and is it holding? It combines formation, preservation and thaw risk over the last weeks and the next days.
 - **Weather** (0–100): is the day itself pleasant and safe to climb (rain, snow, wind, cold, dripping)?
 - **🕘 Hour by hour:** one coloured square per daylight hour. Green is ideal, orange is marginal, red is to avoid. The suggested window is written above, for example `Window 14:00 – 17:00`.
 - **Tap an hour** to see why it has that colour: its temperature, rain, snow, wind, clouds, temperature trend, and every reason, worst first.
-- **Today / Tomorrow:** switches every score to the other day. In the evening the plugin opens on tomorrow by itself.
+- **Today / Tomorrow:** each button shows that day's ice score; it switches every score to the other day. In the evening the plugin opens on tomorrow by itself.
 
 <br clear="right">
 
 ### 3. The detailed cards
 
-Further down, each card has an ⓘ button that explains it with the place's own numbers:
+The verdict card stays at the top. Below the favourites, the other cards are grouped in **tabs** (Overview, Ice, Weather, Snow, Models), so the panel stays short. Each card has an ⓘ button that explains it with the place's own numbers:
 
-| Card | What it tells you |
-|---|---|
-| Meteorological ice potential | The ice score and its three parts: formation, preservation, thaw risk |
-| Model comparison | The same scores with other weather models. Close scores mean a reliable forecast; a big gap means uncertain, often around 0 °C |
-| Today's conditions | Each weather factor of the day, with its points |
-| Day by day | Min / max, rain, snow and wind per day, past and coming |
-| Likely ice type | 14 types (sorbet, rain-washed, brittle, freeze/thaw…), with their usual temperature curve |
-| 2 m temperature | Hourly history and forecast, with the 0 °C line |
-| Avalanche risk (weather indicator) | A 1–4 weather indicator, with a link to the official bulletin |
-| Advice | What to do with this ice type, what to watch and check on site |
-| Terminology: ice colour | What blue, white, clear or dirty ice usually means |
+| Where | Card | What it tells you |
+|---|---|---|
+| Top | Meteorological ice potential | The verdict: ice score, its three parts (formation, preservation, thaw risk), ice type, window, warnings |
+| Overview | Today's conditions | Each weather factor of the day, with its points |
+| Overview | Advice | What to do with this ice type, what to watch and check on site |
+| Ice | Likely ice type | 14 types (sorbet, rain-washed, brittle, freeze/thaw…), with their usual temperature curve |
+| Ice | Terminology: ice colour | What blue, white, clear or dirty ice usually means |
+| Weather | 2 m temperature | Hourly history and forecast, with the 0 °C line |
+| Weather | Day by day | Min / max, rain, snow and wind per day, past and coming |
+| Snow | Avalanche risk (weather indicator) | A 1–4 weather indicator, with a link to the official bulletin |
+| Models | Model comparison | The same scores with other weather models. Close scores mean a reliable forecast; a big gap means uncertain, often around 0 °C |
 
 ### 4. Favourite icefalls
 
@@ -106,7 +107,7 @@ Tick **Map layer: ice score** (on a phone: **🗺️ Score map**), then **Analys
 |---|---|---|
 | <img src="docs/screenshots/phone-small-en.png" width="200" alt="Small view"> | <img src="docs/screenshots/phone-hour-en.png" width="200" alt="Hour detail"> | <img src="docs/screenshots/phone-full-en.png" width="200" alt="Full screen"> |
 
-- **Small** (at the bottom, the map stays usable): place, Ice / Weather / window, hour by hour. Tap the map to change place.
+- **Small** (at the bottom, the map stays usable): place, Today / Tomorrow with their scores, the verdict line (score, level, window, weather), hour by hour. Tap the map to change place.
 - **⌃ Expand** shows every card; **⌄ Shrink** goes back to small.
 - **📍 Pick on the map** (in full screen): the sheet shrinks, you tap the map, and it opens again on that place.
 - **🗺️ Score map**: the map layer, while the sheet is small.
@@ -203,6 +204,7 @@ scripts/                 publish.sh, release-notes.mjs
 - **Texts:** add or change a text in `src/i18n/types.ts`, then in `fr.ts` and `en.ts`. `npm run check` tells you what is missing.
 - **Phone layout:** Windy's phone container is small and clips its content. The action in `src/ui/float-sheet.ts` moves the plugin into `<body>` as a sheet fixed to the bottom of the screen, and puts everything back on close.
 - **CSS class names:** Windy's own stylesheet is global and styles common names. For example `.window` is hidden and `.card` gets a text colour. Classes that clash are prefixed `icx-` (for example `icx-card`, `icx-hours`). Prefer specific names for new ones.
+- **LESS does maths:** `grid-column: 1 / -1` is compiled to `-1`. Write `span 2` (or escape it with `~'1 / -1'`).
 - **Request budget:** Open-Meteo limits requests per minute and per day. Forecasts are cached on the device for 30 minutes, the map layer is computed only on demand (at most 64 points, sent in batches), and a rate-limit error retries by itself after a minute.
 
 ## Publishing a new version

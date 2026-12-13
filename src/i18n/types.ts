@@ -23,7 +23,15 @@ export interface Dict {
         source: string;
     };
     errors: { network: string; rate: string; retry: string; coords: string; data: string; apiKey: string };
-    apiKey: { title: string; info: string; placeholder: string; save: string; remove: string; none: string; active: string };
+    apiKey: {
+        title: string;
+        info: string;
+        placeholder: string;
+        save: string;
+        remove: string;
+        none: string;
+        active: string;
+    };
     settings: {
         pastDays: string;
         forecastDays: string;
@@ -122,6 +130,8 @@ export interface Dict {
         picking: string;
         cancel: string;
     };
+    tabs: { overview: string; ice: string; weather: string; snow: string; models: string };
+    siteBox: { title: string; point: string; aspect: string };
     search: { placeholder: string; gps: string; none: string; error: string; gpsError: string };
     site: {
         altitude: string;

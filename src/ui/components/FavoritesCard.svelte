@@ -1,4 +1,4 @@
-<Card title={'⭐ ' + t.favorites.title} info={t.favorites.info}>
+<Card title={t.favorites.title} info={t.favorites.info}>
     {#if favorites.length}
         <ul>
             {#each shown as fav (fav.id)}

@@ -1,4 +1,4 @@
-<Card title={'🏔️ ' + t.avalanche.title} info={t.avalanche.info}>
+<Card title={t.avalanche.title} info={t.avalanche.info}>
     {#if avalanche.level === null}
         <p class="muted size-s">{t.avalanche.none}</p>
     {:else}

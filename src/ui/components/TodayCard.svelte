@@ -1,4 +1,4 @@
-<Card title={'☀️ ' + t.today.title[day]} info={t.today.info}>
+<Card title={t.today.title[day]} info={t.today.info}>
     {#if result.today.score === null}
         <p class="muted">{t.today.none}</p>
     {:else}

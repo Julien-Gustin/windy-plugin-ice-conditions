@@ -273,6 +273,8 @@ export const en: Dict = {
         ice: 'Ice',
         weather: 'Weather',
     },
+    tabs: { overview: 'Overview', ice: 'Ice', weather: 'Weather', snow: 'Snow', models: 'Models' },
+    siteBox: { title: 'Site settings', point: 'grid point altitude', aspect: '{a} face' },
     search: {
         placeholder: 'Place or coordinates (45.98, 6.93)',
         gps: 'My position',

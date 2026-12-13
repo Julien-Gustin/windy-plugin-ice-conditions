@@ -15,8 +15,8 @@ const config: ExternalPluginConfig = {
     routerPath: '/ice-conditions/:lat?/:lon?',
     addToContextmenu: true,
     listenToSingleclick: true,
-    // Private plugins stay out of the public gallery. Set to false (or remove) when publishing for everyone.
-    private: true,
+    // Public: offered in Windy's plugin gallery once Windy approves it (true = only people with the URL).
+    private: false,
 };
 
 export default config;

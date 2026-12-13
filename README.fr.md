@@ -38,7 +38,7 @@ Nouveautés : [CHANGELOG.md](CHANGELOG.md) (en anglais).
 
 ## Installer
 
-Le plugin n’est pas encore dans la galerie publique de Windy. En attendant, on l’installe depuis son adresse :
+Le plugin a été proposé à la galerie publique de Windy et attend leur validation. Une fois validé, on le trouve dans le menu ☰ → **Plugins**. En attendant, on l’installe depuis son adresse :
 
 1. Copiez l’**adresse d’installation** ci-dessus. Elle correspond toujours à une version précise.
 2. Sur [windy.com](https://www.windy.com) (ordinateur) ou dans Windy sur votre téléphone, ouvrez le menu ☰ → **Plugins**, et choisissez d’installer un plugin **depuis une URL**. Connectez-vous à Windy si c’est demandé.
@@ -235,7 +235,7 @@ Ensuite, envoyez sur GitHub : `git push --follow-tags`.
 
 **Depuis GitHub :** ajoutez la clé comme secret du dépôt `WINDY_API_KEY` (Settings → Secrets and variables → Actions), augmentez la version dans `package.json` et `src/pluginConfig.ts`, et lancez l’action **publish-plugin** depuis l’onglet Actions.
 
-**Le rendre public :** mettez `private: false` dans `src/pluginConfig.ts`, remplacez `src/screenshot.jpg`, publiez, et soumettez-le à Windy (voir le [guide de publication de Windy](https://docs.windy-plugins.com/getting-started/publishing-plugin.html)). Tant qu’il n’est pas accepté, l’adresse d’installation en haut de cette page reste le moyen de l’obtenir.
+**Galerie publique :** le plugin est public (`private: false` dans `src/pluginConfig.ts`) et a été proposé dans le fil du forum Windy [List of finished Windy plugins](https://community.windy.com/topic/31066/list-of-finished-windy-plugins-v42), comme le demande le [guide de publication de Windy](https://docs.windy-plugins.com/getting-started/publishing-plugin.html). Pour une mise à jour, publiez comme d’habitude, puis postez la nouvelle adresse dans ce fil. Avant la validation, l’adresse d’installation en haut de cette page reste le moyen de l’obtenir.
 
 ## Comment les scores sont calculés
 

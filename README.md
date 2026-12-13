@@ -38,7 +38,7 @@ What changed: [CHANGELOG.md](CHANGELOG.md).
 
 ## Install
 
-The plugin is not in Windy's public plugin gallery yet. Until it is, install it from its address:
+The plugin has been submitted to Windy's public plugin gallery and is waiting for approval. Once it is approved, find it in the menu ☰ → **Plugins**. Until then, install it from its address:
 
 1. Copy the **install URL** above. It always points to one exact version.
 2. On [windy.com](https://www.windy.com) (computer) or in Windy on your phone, open the menu ☰ → **Plugins**, and choose to install a plugin **from a URL**. Sign in to Windy if asked.
@@ -235,7 +235,7 @@ Then push: `git push --follow-tags`.
 
 **From GitHub:** add the key as the repository secret `WINDY_API_KEY` (Settings → Secrets and variables → Actions), raise the version in `package.json` and `src/pluginConfig.ts`, and run the **publish-plugin** action from the Actions tab.
 
-**Making it public:** set `private: false` in `src/pluginConfig.ts`, replace `src/screenshot.jpg`, publish, and submit it to Windy (see [Windy's publishing guide](https://docs.windy-plugins.com/getting-started/publishing-plugin.html)). Until it is accepted, the install URL at the top of this page stays the way to get it.
+**Public gallery:** the plugin is public (`private: false` in `src/pluginConfig.ts`) and was submitted in Windy's forum thread [List of finished Windy plugins](https://community.windy.com/topic/31066/list-of-finished-windy-plugins-v42), as [Windy's publishing guide](https://docs.windy-plugins.com/getting-started/publishing-plugin.html) asks. For an update, publish as usual, then post the new install URL in that thread. Until approval, the install URL at the top of this page stays the way to get it.
 
 ## How the scores are computed
 

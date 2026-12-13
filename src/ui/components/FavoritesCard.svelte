@@ -26,6 +26,9 @@
                         title={t.favorites.remove}
                         on:click={() => dispatch('remove', fav.id)}>✕</button
                     >
+                    {#if fav.id === activeId && fav.routes?.length}
+                        <p class="routes">{fav.routes.join(' · ')}</p>
+                    {/if}
                 </li>
             {/each}
         </ul>
@@ -68,6 +71,13 @@
 </script>
 
 <style lang="less">
+    .routes {
+        flex-basis: 100%;
+        margin: 2px 0 4px;
+        font-size: 11px;
+        line-height: 1.4;
+        opacity: 0.75;
+    }
     ul {
         list-style: none;
         margin: 0;
@@ -76,6 +86,7 @@
     li {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 6px;
         padding: 4px 6px;
         border-radius: 8px;

@@ -6,16 +6,20 @@ export interface Favorite {
     lat: number;
     lon: number;
     site: Site;
+    /** Icefalls of this spot with their grade (ready-made sectors, see presets.ts). */
+    routes?: string[];
 }
 
 /** Everything the plugin keeps for the user, stored as one JSON value. */
 export interface UserData {
     favorites: Favorite[];
+    /** Ready-made favourite lists already added (see presets.ts), so a deleted one is not added again. */
+    presets: string[];
     /** Last change, ms since 1970: the newest copy wins when syncing. */
     updated: number;
 }
 
-export const EMPTY: UserData = { favorites: [], updated: 0 };
+export const EMPTY: UserData = { favorites: [], presets: [], updated: 0 };
 
 export const newId = (): string => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -26,6 +30,7 @@ export function parseUserData(raw: string | null | undefined): UserData {
         const v = JSON.parse(raw) as Partial<UserData>;
         return {
             favorites: Array.isArray(v.favorites) ? v.favorites.filter(f => f && typeof f.lat === 'number') : [],
+            presets: Array.isArray(v.presets) ? v.presets.filter(p => typeof p === 'string') : [],
             updated: typeof v.updated === 'number' ? v.updated : 0,
         };
     } catch {

@@ -122,6 +122,7 @@
     /** Bottom-sheet layout: phones, and narrow screens that Windy treats as a tablet. */
     const compact = isMobile || (typeof window !== 'undefined' && window.innerWidth < 600);
     import { floatSheet } from './ui/float-sheet';
+    import { withPresets } from './storage/presets';
     /** The phone sheet lives outside Windy's container: hide it whenever Windy closes the plugin. */
     let visible = true;
     const onPluginClosed = (id: string) => id === name && (visible = false);
@@ -465,7 +466,10 @@
         singleclick.on(name, onClick);
         bcast.on('pluginClosed', onPluginClosed);
         bcast.on('pluginOpened', onPluginOpened);
-        store.load().then(d => (user = d));
+        void store.load().then(async d => {
+            const seeded = withPresets(d);
+            user = seeded ? await store.save(seeded) : d;
+        });
     });
     onDestroy(() => {
         layer.disable();

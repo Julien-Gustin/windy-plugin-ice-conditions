@@ -3,7 +3,8 @@ import { bestWindow } from '../src/scoring/best-window';
 import { agreement, comparisonModels } from '../src/scoring/compare';
 import { scoreIce } from '../src/scoring/ice-scoring';
 import { scoringConfig } from '../src/scoring/scoring-config';
-import { altitudeShift, applySite, sunHours } from '../src/site/site';
+import { altitudeShift, applySite, DEFAULT_SITE, sunHours } from '../src/site/site';
+import { COGNE, withPresets } from '../src/storage/presets';
 import { newest, parseUserData, UserStore, type Backend } from '../src/storage/user-data';
 import type { Forecast } from '../src/types/weather';
 import { parseCoords, searchPlaces } from '../src/weather/geocoding';
@@ -270,5 +271,27 @@ describe('user data', () => {
             favorites: [{ id: 'a', name: 'A', lat: 1, lon: 2, site: { altitude: null, aspect: 'none' } }],
         });
         expect(parseUserData(local.value).favorites).toHaveLength(1);
+    });
+});
+
+describe('ready-made favourites', () => {
+    it('adds the Cogne sectors once, keeps user favourites and never brings back a deleted one', () => {
+        const mine = { id: 'x', name: 'Mine', lat: 46, lon: 7, site: DEFAULT_SITE };
+        const first = withPresets({ favorites: [mine], presets: [], updated: 0 })!;
+        expect(first.favorites[0]).toBe(mine);
+        expect(first.favorites.length).toBe(1 + COGNE.favorites.length);
+        expect(first.presets).toEqual([COGNE.id]);
+        const deleted = { ...first, favorites: first.favorites.slice(0, 3) };
+        expect(withPresets(deleted)).toBeNull();
+    });
+
+    it('only lists WI2 to WI4 icefalls, each sector placed around Cogne', () => {
+        for (const f of COGNE.favorites) {
+            expect(f.lat).toBeGreaterThan(45.5);
+            expect(f.lat).toBeLessThan(45.65);
+            expect(f.lon).toBeGreaterThan(7.3);
+            expect(f.lon).toBeLessThan(7.45);
+            for (const r of f.routes ?? []) expect(r).toMatch(/WI(2|2\+|3|3\+|4)$/);
+        }
     });
 });

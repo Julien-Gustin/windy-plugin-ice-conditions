@@ -52,7 +52,7 @@ export interface FetchOptions {
 /** Map-layer points: memory only (many, small). */
 const cache = new TtlCache<Forecast>(30 * 60 * 1000);
 /** Chosen locations (and their comparison models): also kept on the device, to spare the API's rate limit. */
-const fullCache = new PersistentTtlCache<Forecast>(30 * 60 * 1000, 'ice-wx:', 12);
+const fullCache = new PersistentTtlCache<Forecast>(30 * 60 * 1000, 'ice-wx:', 40);
 const modelCache = new PersistentTtlCache<string>(6 * 60 * 60 * 1000, 'ice-model:', 50);
 
 /** Pauses (ms) before each retry on network errors, HTTP 429 and 5xx. */

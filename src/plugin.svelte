@@ -1,9 +1,9 @@
 <!-- Desktop / tablet: Windy's right pane. Phone: a sheet fixed to the bottom of the screen (see floatSheet),
      small (summary header, map usable) or full screen (all cards). -->
 <section
-    class={compact ? 'sheet' : 'plugin__content'}
+    class={compact ? 'icx-sheet' : 'plugin__content'}
     class:ice={true}
-    class:expanded={compact && sheetOpen}
+    class:icx-open={compact && sheetOpen}
     use:floatSheet={compact}
     hidden={!visible}
 >
@@ -42,7 +42,7 @@
         </div>
     {/if}
 
-    <div class:sheet-body={compact} bind:this={body}>
+    <div class:icx-body={compact} bind:this={body}>
         <div class="topbar">
             {#if !compact}<div class="seg day">
                     {#each t.app.days as label, i}<button class:active={day === i} on:click={() => pickDay(i ? 1 : 0)}
@@ -532,8 +532,10 @@
             font-size: 14px;
         }
     }
-    /* Fixed to the bottom of the screen, outside of Windy's container (see floatSheet). */
-    .sheet {
+    /* Fixed to the bottom of the screen, outside of Windy's container (see floatSheet). Class names are
+       prefixed (icx-) so that no rule of Windy's own (.sheet, .expanded…) can apply to them, and the
+       background is fully opaque: the map must never show through the text. */
+    .icx-sheet {
         position: fixed;
         left: 0;
         right: 0;
@@ -545,31 +547,43 @@
         max-height: 100dvh;
         padding-bottom: env(safe-area-inset-bottom);
         border-radius: 12px 12px 0 0;
-        background: rgba(32, 34, 38, 0.97);
-        box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.4);
+        background: #202226 !important;
+        opacity: 1 !important;
+        filter: none !important;
+        isolation: isolate;
+        box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.5);
         color: #fff;
         font-size: 13px;
         &[hidden] {
             display: none;
         }
         /* Small: the summary header only, the map stays usable above it. */
-        .sheet-body {
+        .icx-body {
             display: none;
         }
-        &.expanded {
+        &.icx-open {
             top: 0;
             border-radius: 0;
-            .sheet-body {
+            .icx-body {
                 display: block;
             }
         }
+        /* Full screen: solid cards and a plain top bar, for readability. */
+        .topbar {
+            background: #202226;
+            backdrop-filter: none;
+        }
+        :global(.card) {
+            background: #2a2c31;
+        }
     }
-    .sheet-body {
+    .icx-body {
         flex: 1;
         min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
         padding: 0 10px 16px;
+        background: #202226;
     }
     .results {
         transition: opacity 0.2s;
